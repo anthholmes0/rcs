@@ -54,7 +54,7 @@ if __name__ == "__main__":
     pause = params["flags"]["pause"]
     write = params["flags"]["write"]
     
-    # CL Arguments?
+    # CL Arguments ???
     
     # Main #
     
@@ -88,11 +88,31 @@ if __name__ == "__main__":
 
         # Check if file already exists
         if os.path.isfile(outfile):
-            overwrite = input(f"Outfile {outfile} already exists. Overwrite? (y/n)")
+            
+            # Option to complete a partially finished file
+            complete = False
+            
+            overwrite = input(f"Outfile {outfile} already exists. Overwrite/Complete/New? (o/c/n) ")
             print()
 
-            if overwrite == "y":
+            if overwrite == "o":
                 pass
+            
+            elif overwrite == "c":
+                complete = True
+                
+                # Determine progress from (already extant) outfile
+                with open(outfile, 'r') as csv_file:
+                    file = csv.reader(csv_file)
+                    
+                    # HOW TO DETERMINE WHICH TUNES/ETC TO USE:
+                    
+                    # TWO OPTIONS
+                    
+                    # EITHER THE (ALREADY EXTANT) OUTFILE
+                    
+                    # DEFAULT_PARAMS
+                
             
             elif overwrite == "n":
                 tag = input("Provide new output tag: ")
@@ -100,19 +120,17 @@ if __name__ == "__main__":
                 print()
                 
             else:
-                print("Unknown option '{overwrite}'. Using tag 'backup'.")
-                print()
-                tag = "backup"
-                outfile = f"{params['output']['dir']}/{params['lattice']['base']}_{tag}{params['output']['ext']}"
+                print("Unknown option '{overwrite}'. Exiting")
+                exit()
 
-        
-        with open(outfile, 'w', newline='') as csv_file:
-            csv_writer = csv.writer(csv_file)
-            csv_writer.writerow(["_X_TUNES"] + [f" {tune_x:.{num_decimals}f}" for tune_x in tune_x_list])
-            csv_writer.writerow(["_Y_TUNES"] + [f" {tune_y:.{num_decimals}f}" for tune_y in tune_y_list])
-            csv_writer.writerow(["DELTA_PZ"] + [f" {pz:.3f}" for pz in delta_pz])
-            csv_writer.writerow(["N_POINTS"] + [f" {n_points}"])
-            csv_writer.writerow(["X/Y.(Qx_i).(Qy_j).(DELTA_m).(N_n)"]) # EXTEND THIS ? #
+        if not complete:
+            with open(outfile, 'w', newline='') as csv_file:
+                csv_writer = csv.writer(csv_file)
+                csv_writer.writerow(["_X_TUNES"] + [f" {tune_x:.{num_decimals}f}" for tune_x in tune_x_list])
+                csv_writer.writerow(["_Y_TUNES"] + [f" {tune_y:.{num_decimals}f}" for tune_y in tune_y_list])
+                csv_writer.writerow(["DELTA_PZ"] + [f" {pz:.3f}" for pz in delta_pz])
+                csv_writer.writerow(["N_POINTS"] + [f" {n_points}"])
+                csv_writer.writerow(["X/Y.(Qx_i).(Qy_j).(DELTA_m).(N_n)"])
             
     if verbose and write:
         print(f"Outfile:\t{outfile}")
