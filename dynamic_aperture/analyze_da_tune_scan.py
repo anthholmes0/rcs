@@ -14,7 +14,7 @@ import matplotlib.pyplot as plt
 
 
 # Function to take in the DA points for a given delta_pz and return a 'merit' value
-def calc_da_merit(da_points, sig_x, sig_y, method):
+def calc_da_merit(da_points, emit_x, emit_y, method):
     
     if method == "Area":
 
@@ -56,18 +56,16 @@ def calc_da_merit(da_points, sig_x, sig_y, method):
             b = -m * x1 + y1
             
             result = scipy.integrate.dblquad(
-                lambda y, x: np.exp(-(x**2 / sig_x**2 + y**2 / sig_y**2)/2),
+                lambda y, x: np.exp(-(x**2 / emit_x**2 + y**2 / emit_y**2)/2),
                 x1, x2,
                 lambda x: m*x + b,
                 lambda x: int_y_max,
-                epsabs = 1e-20,
-                epsrel = 1e-20
             )
 
             c_integral += result[0]
 
         # Normalize
-        c_percent = c_integral / (np.pi * sig_x * sig_y)
+        c_percent = c_integral / (np.pi * emit_x * emit_y) #INCORRECT - NEEDS FIXING BEFORE USAGE
 
         # Convert to standard percent
         percent = 1.0 - c_percent
@@ -75,7 +73,7 @@ def calc_da_merit(da_points, sig_x, sig_y, method):
         if method == "Percent":
             return percent
 
-        else: # method == "Sigmas"
+        else: # method == "emitmas"
             return np.sqrt(-2 * np.log(c_percent))
             
     else:
@@ -94,8 +92,8 @@ if __name__ == "__main__":
     allowed_anal_methods = ['Area', 'Width', 'Height']
     anal_method = params['analysis']['method']
     
-    sig_x = params["beam"]["sig_x"] / 1000 # convert to mm
-    sig_y = params["beam"]["sig_y"] / 1000
+    emit_x = params["beam"]["emit_x"] # In nm
+    emit_y = params["beam"]["emit_y"]
 
     verbose = params["flags"]["verbose"]
 
@@ -202,7 +200,7 @@ if __name__ == "__main__":
 
                 if row[1] != "FAILURE":
                     da_data = np.reshape([float(row[i]) for i in range(1, len(row))], (-1, 2))
-                    da_merit = calc_da_merit(da_data, sig_x, sig_y, anal_method)
+                    da_merit = calc_da_merit(da_data, emit_x, emit_y, anal_method)
 
                     da_merits.append(da_merit)
 

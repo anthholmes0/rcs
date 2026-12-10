@@ -39,7 +39,8 @@ if __name__ == "__main__":
     chrom_x = params["chroms"]["x"]
     chrom_y = params["chroms"]["y"]
 
-    delta_tune_threshold = 0.001 # Hardcoded
+    delta_tune_x_threshold = (tune_x_max - tune_x_min) / tune_x_num / 2
+    delta_tune_y_threshold = (tune_y_max - tune_y_min) / tune_y_num / 2
     delta_chrom_threshold = 0.5  # Skips the DA calc if the optimized tunes/chroms differ from the desired values by more than the threshold
 
     delta_pz = params["da"]["delta_pz"]
@@ -78,7 +79,7 @@ if __name__ == "__main__":
         print()
 
     # Create lists of desired tunes
-    num_decimals = 6
+    num_decimals = 6 # Hardcoded
     tune_x_list = [round(tune_x_min + (tune_x_max - tune_x_min) / tune_x_num * (i + 0.5), num_decimals) for i in range(tune_x_num)]
     tune_y_list = [round(tune_y_min + (tune_y_max - tune_y_min) / tune_y_num * (i + 0.5), num_decimals) for i in range(tune_y_num)]
     
@@ -182,8 +183,8 @@ if __name__ == "__main__":
                     print(f"  Chrom Y:\t{chrom_y_meas:.{num_decimals}f}")
                     print()
 
-                assert abs(delta_tune_x) < delta_tune_threshold, "Delta Tune X > Threshold. Skipping DA Calc."
-                assert abs(delta_tune_y) < delta_tune_threshold, "Delta Tune Y > Threshold. Skipping DA Calc."
+                assert abs(delta_tune_x) < delta_tune_x_threshold, "Delta Tune X > Threshold. Skipping DA Calc."
+                assert abs(delta_tune_y) < delta_tune_y_threshold, "Delta Tune Y > Threshold. Skipping DA Calc."
                 assert abs(delta_chrom_x) < delta_chrom_threshold, "Delta Chrom X > Threshold. Skipping DA Calc"
                 assert abs(delta_chrom_y) < delta_chrom_threshold, "Delta Chrom Y > Threshold. Skipping DA Calc"
 
@@ -191,7 +192,7 @@ if __name__ == "__main__":
 
                 if verbose:
                     print("FAILURE")
-                    print(ex)
+                    #print(ex)
                     print()
 
                 # Append 'FAILURE' to Outfile
