@@ -1,0 +1,7 @@
+
+&tao_plot_page
+  plot_page%size = 1500, 800
+  place(1) = 'r13', 'beta'
+  place(2) = 'r23', 'dispersion'
+  place(3) = 'r33', 'orbit'
+/

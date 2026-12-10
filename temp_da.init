@@ -1,0 +1,7 @@
+
+                &tao_start
+                    startup_file = dynamic_aperture/tao_dynamic_aperture.init
+                /
+                &tao_dynamic_aperture
+                    pz = 0.0, 0.005, 0.01
+                /

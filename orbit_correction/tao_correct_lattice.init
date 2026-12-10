@@ -1,0 +1,174 @@
+
+!-----------GENERAL-----------!
+
+&tao_params
+	global%plot_on = T
+	global%n_opti_cycles = 20
+	global%n_opti_loops = 1
+	global%srdt_use_cache = T						! The srdt's are for DA analysis
+	global%srdt_gen_n_slices = 1					! ''
+	global%srdt_sxt_n_slices = 1					! ''
+	bmad_com%taylor_order = 5
+/
+
+!-------------DATA-------------!
+
+! Note the format for datum initialization:
+! datum(i) =    data_type    ele_ref_name    ele_start_name    ele_name    merit_type    meas    weight
+
+!-----ORBIT-----!
+
+&tao_d2_data										! We want the orbit to be as close to zero as possible
+	d2_data%name = 'orbit'							! Note: the bpm meas values get set to a small random number in the startup file
+	universe = '1' 									! to mimic bpm misalignments, causing the optimizer to align to a slightly non-zero orbit
+	n_d1_data = 3
+/
+
+&tao_d1_data										! X Orbit
+	ix_d1_data = 1
+	d1_data%name = 'x'
+	
+	default_data_type = 'orbit.x'
+	search_for_lat_eles = 'monitor::*'
+	default_merit_type = 'target'
+	default_meas = 0.0								! See note
+	default_weight = 1
+/
+
+&tao_d1_data										! Y Orbit
+	ix_d1_data = 2
+	d1_data%name = 'y'
+	
+	default_data_type = 'orbit.y'
+	search_for_lat_eles = 'monitor::*'
+	default_merit_type = 'target'
+	default_meas = 0.0								! See note
+	default_weight = 1
+/
+
+&tao_d1_data										! We *really* want the orbit to close on itself--with an open geometry the orbit generally won't be naturally closed
+	ix_d1_data = 3
+	d1_data%name = 'match'
+	
+	datum(1) = 'expression: lat::orbit.x[END]  - lat::orbit.x[BEGINNING]' 	'' '' '' 'target' 0.0 10000
+	datum(2) = 'expression: lat::orbit.px[END] - lat::orbit.px[BEGINNING]' 	'' '' '' 'target' 0.0 10000
+	datum(3) = 'expression: lat::orbit.y[END]  - lat::orbit.y[BEGINNING]' 	'' '' '' 'target' 0.0 10000
+	datum(4) = 'expression: lat::orbit.py[END] - lat::orbit.py[BEGINNING]' 	'' '' '' 'target' 0.0 10000
+/
+
+!-----TUNES-----!
+
+&tao_d2_data										! We want the tunes to equal the target tunes
+	d2_data%name = 'tunes'							! Note: the tune meas values (the target tunes) get set by the user when executing the script
+	universe = '1'
+	n_d1_data = 1
+/
+
+&tao_d1_data
+	ix_d1_data = 1
+	d1_data%name = ''
+	
+	datum(1) = 'expression: lat::phase.a[END] - lat::phase.a[BEGINNING]'	'' '' '' 'target' 0.0 10000
+	datum(2) = 'expression: lat::phase.b[END] - lat::phase.b[BEGINNING]'	'' '' '' 'target' 0.0 10000
+/
+
+!-----CHROMS-----!
+
+&tao_d2_data										! We want the chroms to be a small positive value--ie 1.0
+	d2_data%name = 'chrom'
+	universe = '1'
+	n_d1_data = 1
+/
+
+&tao_d1_data
+	ix_d1_data = 1
+	d1_data%name = ''
+	
+	datum(1) = 'chrom.a'	'' '' '' 'target' 1.0 100
+	datum(2) = 'chrom.b'	'' '' '' 'target' 1.0 100
+/
+
+!-----CORRECTORS-----!
+
+&tao_d2_data										! We want the correctors to stay within their limits
+	d2_data%name = 'cor_str'
+	universe = '1'
+	n_d1_data = 2
+/
+
+&tao_d1_data										! H Correctors
+	ix_d1_data = 1
+	d1_data%name = 'hkick'
+	
+	default_data_type = 'element_attrib.hkick'
+	search_for_lat_eles = 'cor*'
+	default_merit_type = 'abs_max'
+	default_meas = 2.5e-4							! This value comes from... somewhere???
+	default_weight = 1000000
+/
+
+&tao_d1_data										! V Correctors
+	ix_d1_data = 2
+	d1_data%name = 'vkick'
+	
+	default_data_type = 'element_attrib.vkick'
+	search_for_lat_eles = "cor*"
+	default_merit_type = 'abs_max'
+	default_meas = 2.5e-4							! This value comes from... somewhere???
+	default_weight = 1000000
+/
+
+!-----LATTICE-----!
+
+&tao_d2_data										! We want the orbit to be stable, i.e. 'good'
+	d2_data%name = 'good_lattice'
+	universe = '1'
+	n_d1_data = 1
+/
+
+&tao_d1_data										! Stable orbit --> unstable.lattice = 0.0
+	ix_d1_data = 1									! Big penalty for unstable orbits
+	d1_data%name = 'global'
+	
+	datum(1) = 'unstable.lattice'	'' '' '' 'target' 0.0 1000000
+/
+
+!------------VARIABLES------------!
+
+!-----CORRECTORS-----!
+
+&tao_var											! H Correctors
+	v1_var%name = 'h_kickers'
+	search_for_lat_eles = '-no_grouping cor*'		! The -no_grouping tag means tao will treat each corrector as an independent variable
+	default_step = 1e-6
+	default_attribute = 'hkick'
+/
+
+&tao_var											! V Correctors
+	v1_var%name = 'v_kickers'
+	search_for_lat_eles = '-no_grouping cor*'
+	default_step = 1e-6
+	default_attribute = 'vkick'
+/
+
+!-----QUADRUPOLES-----!
+
+&tao_var											! Quadrupole Strengths
+	v1_var%name = 'quadrupoles'						! The lack of a -no_grouping tag means tao will treat the strength of all the qf/(qd) elements as a single variable
+	var(1)%ele_name = 'qf'
+	var(2)%ele_name = 'qd'
+	default_step = 1e-6
+	default_attribute = 'k1'
+/
+
+!-----SEXTUPOLES-----!
+
+&tao_var											! Sextupole Strengths
+	v1_var%name = 'sextupoles'						! The lack of a -no_grouping tag means tao will treat the strength of all the sf/(sd) elements as a single variable
+	var(1)%ele_name = 'sf'
+	var(2)%ele_name = 'sd'
+	default_step = 1e-6
+	default_attribute = 'k2'
+/
+
+

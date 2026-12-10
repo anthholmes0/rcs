@@ -1,0 +1,81 @@
+{
+	"tao": {
+		"init": "orbit_correction/tao_correct_lattice.init",
+		"plot": "orbit_correction/tao_plot.init",
+		"misalignment": "orbit_correction/tao_misalign_lattice.tao"
+	},
+	
+	"lattice": {
+		"dir": "lattice_files",
+		"base": "RCS9GeV40CellV1",
+		"ext": ".bmad"
+	},
+	
+	"config": {
+		"bpm": {
+			"h": {
+				"init": 2,
+				"step": 2
+			},
+			"v": {
+				"init": 2,
+				"step": 2
+			}
+		},
+		"cor": {
+			"h": {
+				"init": 1,
+				"step": 2
+			},
+			"v": {
+				"init": 2,
+				"step": 2
+			}
+		},
+		"tag": "OO_HV_w16_Single"
+	},
+	
+	"output": {
+		"tag": "",
+		"csv": "",
+		"lat_dir": "orbit_correction/corrected_lattices",
+		"lat_ext": ".bmad",
+		"data_dir": "orbit_correction/corrected_lattice_data",
+		"data_ext": ".csv"
+	},
+	
+	"flags": {
+		"verbose": true,
+		"plot": true,
+		"pause": true,
+		"write": false
+	},
+		
+	"seeds": {
+		"init": 1001,
+		"num": 16,
+		"default": 0
+	},
+	
+	"tunes": {
+		"x": 28.377820,
+		"y": 28.287773
+	},
+	
+	"chroms": {
+		"x": 1.000000,
+		"y": 1.000000
+	},
+	
+	"_note_": "spin params are not currently in use",
+	"spin": {
+		"k_min": 1.71,
+		"k_max": 20.4,
+		"particle": "electron",
+		"length": 1507.015,
+		"rho": 4.6247041E+01,
+		"dB_dt": 6.22
+	}
+}
+	
+	

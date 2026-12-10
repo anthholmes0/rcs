@@ -1,0 +1,339 @@
+! Set up and correct dipole strength errors
+
+! Set random seed
+set global%random_seed = 204
+
+set calc off
+
+! Can cut if needed?
+cut
+
+! Allow stronger correctors
+set dat corr*|meas = 2.5e-4
+
+! Random errors in offsets and tilts
+change ele sbend::* roll 4.e-4*ran_gauss(2.5)
+change ele quadrupole::* tilt 4.e-4*ran_gauss(2.5)
+change ele sextupole::* tilt 4.e-4*ran_gauss(2.5)
+
+change ele sbend::* x_offset 1.e-4*ran_gauss(2.5)
+change ele quadrupole::* x_offset 1.e-4*ran_gauss(2.5)
+change ele sextupole::* x_offset 1.e-4*ran_gauss(2.5)
+
+change ele sbend::* y_offset 1.e-4*ran_gauss(2.5)
+change ele quadrupole::* y_offset 1.e-4*ran_gauss(2.5)
+change ele sextupole::* y_offset 1.e-4*ran_gauss(2.5)
+
+! Add BPM errors
+set dat orbit.x[:]|meas = ele::quadrupole::*[x_offset]|model + 1.e-4*ran_gauss(2.5)
+set dat orbit.y[:]|meas = ele::quadrupole::*[y_offset]|model + 1.e-4*ran_gauss(2.5)
+
+! Add other errors
+! Normal Errors
+! Dipole
+! Systematic error
+set ele b0 b0 = 0.e-4*ran_gauss(2.5)
+set ele b0 b1 = 0.e-4*ran_gauss(2.5)
+set ele b0 b2 = 6.e-4*ran_gauss(2.5)
+set ele b0 b3 = 0.e-4*ran_gauss(2.5)
+set ele b0 b4 = 6.e-4*ran_gauss(2.5)
+set ele b0 b5 = 0.e-4*ran_gauss(2.5)
+set ele b0 b6 = 6.e-4*ran_gauss(2.5)
+set ele b0 b7 = 0.e-4*ran_gauss(2.5)
+set ele b0 b8 = 6.e-4*ran_gauss(2.5)
+set ele b0 b9 = 0.e-4*ran_gauss(2.5)
+set ele b0 b10 = 6.e-4*ran_gauss(2.5)
+set ele sbend::* b0 = ele::b0##1[b0]
+set ele sbend::* b1 = ele::b0##1[b1]
+set ele sbend::* b2 = ele::b0##1[b2]
+set ele sbend::* b3 = ele::b0##1[b3]
+set ele sbend::* b4 = ele::b0##1[b4]
+set ele sbend::* b5 = ele::b0##1[b5]
+set ele sbend::* b6 = ele::b0##1[b6]
+set ele sbend::* b7 = ele::b0##1[b7]
+set ele sbend::* b8 = ele::b0##1[b8]
+set ele sbend::* b9 = ele::b0##1[b9]
+set ele sbend::* b10 = ele::b0##1[b10]
+
+! Additional random error
+change ele sbend::* b0 2.e-4*ran_gauss(2.5)
+change ele sbend::* b1 2.e-4*ran_gauss(2.5)
+change ele sbend::* b2 2.e-4*ran_gauss(2.5)
+change ele sbend::* b3 2.e-4*ran_gauss(2.5)
+change ele sbend::* b4 2.e-4*ran_gauss(2.5)
+change ele sbend::* b5 2.e-4*ran_gauss(2.5)
+change ele sbend::* b6 2.e-4*ran_gauss(2.5)
+change ele sbend::* b7 2.e-4*ran_gauss(2.5)
+change ele sbend::* b8 2.e-4*ran_gauss(2.5)
+change ele sbend::* b9 2.e-4*ran_gauss(2.5)
+change ele sbend::* b10 2.e-4*ran_gauss(2.5)
+
+
+! Quadrupole 
+! Systematic error
+set ele qf b1 = 0.e-4*ran_gauss(2.5)
+set ele qf b2 = 0.e-4*ran_gauss(2.5)
+set ele qf b3 = 0.e-4*ran_gauss(2.5)
+set ele qf b4 = 0.e-4*ran_gauss(2.5)
+set ele qf b5 = 6.e-4*ran_gauss(2.5)
+set ele qf b6 = 0.e-4*ran_gauss(2.5)
+set ele qf b7 = 0.e-4*ran_gauss(2.5)
+set ele qf b8 = 0.e-4*ran_gauss(2.5)
+set ele qf b9 = 6.e-4*ran_gauss(2.5)
+set ele qf b10 = 0.e-4*ran_gauss(2.5)
+set ele quadrupole::* b1 = ele::qf##1[b1]
+set ele quadrupole::* b2 = ele::qf##1[b2]
+set ele quadrupole::* b3 = ele::qf##1[b3]
+set ele quadrupole::* b4 = ele::qf##1[b4]
+set ele quadrupole::* b5 = ele::qf##1[b5]
+set ele quadrupole::* b6 = ele::qf##1[b6]
+set ele quadrupole::* b7 = ele::qf##1[b7]
+set ele quadrupole::* b8 = ele::qf##1[b8]
+set ele quadrupole::* b9 = ele::qf##1[b9]
+set ele quadrupole::* b10 = ele::qf##1[b10]
+
+! Additional random error
+change ele quadrupole::* b0 2.e-4*ran_gauss(2.5)
+change ele quadrupole::* b1 2.e-4*ran_gauss(2.5)
+change ele quadrupole::* b2 2.e-4*ran_gauss(2.5)
+change ele quadrupole::* b3 2.e-4*ran_gauss(2.5)
+change ele quadrupole::* b4 2.e-4*ran_gauss(2.5)
+change ele quadrupole::* b5 2.e-4*ran_gauss(2.5)
+change ele quadrupole::* b6 2.e-4*ran_gauss(2.5)
+change ele quadrupole::* b7 2.e-4*ran_gauss(2.5)
+change ele quadrupole::* b8 2.e-4*ran_gauss(2.5)
+change ele quadrupole::* b9 2.e-4*ran_gauss(2.5)
+change ele quadrupole::* b10 2.e-4*ran_gauss(2.5)
+
+
+! Sextupole 
+! Systematic error
+set ele sf b2 = 0.e-4*ran_gauss(2.5)
+set ele sf b3 = 0.e-4*ran_gauss(2.5)
+set ele sf b4 = 0.e-4*ran_gauss(2.5)
+set ele sf b5 = 0.e-4*ran_gauss(2.5)
+set ele sf b6 = 0.e-4*ran_gauss(2.5)
+set ele sf b7 = 0.e-4*ran_gauss(2.5)
+set ele sf b8 = 3.e-4*ran_gauss(2.5)
+set ele sf b9 = 0.e-4*ran_gauss(2.5)
+set ele sf b10 = 0.e-4*ran_gauss(2.5)
+set ele sextupole::* b2 = ele::sf##1[b2]
+set ele sextupole::* b3 = ele::sf##1[b3]
+set ele sextupole::* b4 = ele::sf##1[b4]
+set ele sextupole::* b5 = ele::sf##1[b5]
+set ele sextupole::* b6 = ele::sf##1[b6]
+set ele sextupole::* b7 = ele::sf##1[b7]
+set ele sextupole::* b8 = ele::sf##1[b8]
+set ele sextupole::* b9 = ele::sf##1[b9]
+set ele sextupole::* b10 = ele::sf##1[b10]
+
+! Additional random error
+change ele sextupole::* b0 1.e-4*ran_gauss(2.5)
+change ele sextupole::* b1 1.e-4*ran_gauss(2.5)
+change ele sextupole::* b2 1.e-4*ran_gauss(2.5)
+change ele sextupole::* b3 1.e-4*ran_gauss(2.5)
+change ele sextupole::* b4 1.e-4*ran_gauss(2.5)
+change ele sextupole::* b5 1.e-4*ran_gauss(2.5)
+change ele sextupole::* b6 1.e-4*ran_gauss(2.5)
+change ele sextupole::* b7 1.e-4*ran_gauss(2.5)
+change ele sextupole::* b8 1.e-4*ran_gauss(2.5)
+change ele sextupole::* b9 1.e-4*ran_gauss(2.5)
+change ele sextupole::* b10 1.e-4*ran_gauss(2.5)
+
+
+
+! Also add skew errors
+! Dipole
+! Systematic error
+set ele b0 a0 = 0.e-4*ran_gauss(2.5)
+set ele b0 a1 = 0.e-4*ran_gauss(2.5)
+set ele b0 a2 = 0.e-4*ran_gauss(2.5)
+set ele b0 a3 = 0.e-4*ran_gauss(2.5)
+set ele b0 a4 = 0.e-4*ran_gauss(2.5)
+set ele b0 a5 = 0.e-4*ran_gauss(2.5)
+set ele b0 a6 = 0.e-4*ran_gauss(2.5)
+set ele b0 a7 = 0.e-4*ran_gauss(2.5)
+set ele b0 a8 = 0.e-4*ran_gauss(2.5)
+set ele b0 a9 = 0.e-4*ran_gauss(2.5)
+set ele b0 a10 = 0.e-4*ran_gauss(2.5)
+set ele sbend::* a0 = ele::b0##1[a0]
+set ele sbend::* a1 = ele::b0##1[a1]
+set ele sbend::* a2 = ele::b0##1[a2]
+set ele sbend::* a3 = ele::b0##1[a3]
+set ele sbend::* a4 = ele::b0##1[a4]
+set ele sbend::* a5 = ele::b0##1[a5]
+set ele sbend::* a6 = ele::b0##1[a6]
+set ele sbend::* a7 = ele::b0##1[a7]
+set ele sbend::* a8 = ele::b0##1[a8]
+set ele sbend::* a9 = ele::b0##1[a9]
+set ele sbend::* a10 = ele::b0##1[a10]
+
+! Additional random error
+change ele sbend::* a0 2.e-4*ran_gauss(2.5)
+change ele sbend::* a1 2.e-4*ran_gauss(2.5)
+change ele sbend::* a2 2.e-4*ran_gauss(2.5)
+change ele sbend::* a3 2.e-4*ran_gauss(2.5)
+change ele sbend::* a4 2.e-4*ran_gauss(2.5)
+change ele sbend::* a5 2.e-4*ran_gauss(2.5)
+change ele sbend::* a6 2.e-4*ran_gauss(2.5)
+change ele sbend::* a7 2.e-4*ran_gauss(2.5)
+change ele sbend::* a8 2.e-4*ran_gauss(2.5)
+change ele sbend::* a9 2.e-4*ran_gauss(2.5)
+change ele sbend::* a10 2.e-4*ran_gauss(2.5)
+
+
+! Quadrupole 
+! Systematic error
+set ele qf a1 = 0.e-4*ran_gauss(2.5)
+set ele qf a2 = 0.e-4*ran_gauss(2.5)
+set ele qf a3 = 0.e-4*ran_gauss(2.5)
+set ele qf a4 = 0.e-4*ran_gauss(2.5)
+set ele qf a5 = 0.e-4*ran_gauss(2.5)
+set ele qf a6 = 0.e-4*ran_gauss(2.5)
+set ele qf a7 = 0.e-4*ran_gauss(2.5)
+set ele qf a8 = 0.e-4*ran_gauss(2.5)
+set ele qf a9 = 0.e-4*ran_gauss(2.5)
+set ele qf a10 = 0.e-4*ran_gauss(2.5)
+set ele quadrupole::* a1 = ele::qf##1[a1]
+set ele quadrupole::* a2 = ele::qf##1[a2]
+set ele quadrupole::* a3 = ele::qf##1[a3]
+set ele quadrupole::* a4 = ele::qf##1[a4]
+set ele quadrupole::* a5 = ele::qf##1[a5]
+set ele quadrupole::* a6 = ele::qf##1[a6]
+set ele quadrupole::* a7 = ele::qf##1[a7]
+set ele quadrupole::* a8 = ele::qf##1[a8]
+set ele quadrupole::* a9 = ele::qf##1[a9]
+set ele quadrupole::* a10 = ele::qf##1[a10]
+
+! Additional random error
+change ele quadrupole::* a0 2.e-4*ran_gauss(2.5)
+change ele quadrupole::* a1 2.e-4*ran_gauss(2.5)
+change ele quadrupole::* a2 2.e-4*ran_gauss(2.5)
+change ele quadrupole::* a3 2.e-4*ran_gauss(2.5)
+change ele quadrupole::* a4 2.e-4*ran_gauss(2.5)
+change ele quadrupole::* a5 2.e-4*ran_gauss(2.5)
+change ele quadrupole::* a6 2.e-4*ran_gauss(2.5)
+change ele quadrupole::* a7 2.e-4*ran_gauss(2.5)
+change ele quadrupole::* a8 2.e-4*ran_gauss(2.5)
+change ele quadrupole::* a9 2.e-4*ran_gauss(2.5)
+change ele quadrupole::* a10 2.e-4*ran_gauss(2.5)
+
+
+! Sextupole 
+! Systematic error
+set ele sf a2 = 0.e-4*ran_gauss(2.5)
+set ele sf a3 = 0.e-4*ran_gauss(2.5)
+set ele sf a4 = 0.e-4*ran_gauss(2.5)
+set ele sf a5 = 0.e-4*ran_gauss(2.5)
+set ele sf a6 = 0.e-4*ran_gauss(2.5)
+set ele sf a7 = 0.e-4*ran_gauss(2.5)
+set ele sf a8 = 0.e-4*ran_gauss(2.5)
+set ele sf a9 = 0.e-4*ran_gauss(2.5)
+set ele sf a10 = 0.e-4*ran_gauss(2.5)
+set ele sextupole::* a2 = ele::sf##1[a2]
+set ele sextupole::* a3 = ele::sf##1[a3]
+set ele sextupole::* a4 = ele::sf##1[a4]
+set ele sextupole::* a5 = ele::sf##1[a5]
+set ele sextupole::* a6 = ele::sf##1[a6]
+set ele sextupole::* a7 = ele::sf##1[a7]
+set ele sextupole::* a8 = ele::sf##1[a8]
+set ele sextupole::* a9 = ele::sf##1[a9]
+set ele sextupole::* a10 = ele::sf##1[a10]
+
+! Additional random error
+change ele sextupole::* a0 1.e-4*ran_gauss(2.5)
+change ele sextupole::* a1 1.e-4*ran_gauss(2.5)
+change ele sextupole::* a2 1.e-4*ran_gauss(2.5)
+change ele sextupole::* a3 1.e-4*ran_gauss(2.5)
+change ele sextupole::* a4 1.e-4*ran_gauss(2.5)
+change ele sextupole::* a5 1.e-4*ran_gauss(2.5)
+change ele sextupole::* a6 1.e-4*ran_gauss(2.5)
+change ele sextupole::* a7 1.e-4*ran_gauss(2.5)
+change ele sextupole::* a8 1.e-4*ran_gauss(2.5)
+change ele sextupole::* a9 1.e-4*ran_gauss(2.5)
+change ele sextupole::* a10 1.e-4*ran_gauss(2.5)
+
+
+! Also errors on correctors
+change ele cor* tilt 4.e-4*ran_gauss(2.5)
+change ele cor* x_offset 1.e-4*ran_gauss(2.5)
+change ele cor* y_offset 1.e-4*ran_gauss(2.5)
+
+
+! Normal Errors
+! Systematic error
+set ele cor b0 = 0.e-2*ran_gauss(2.5)
+set ele cor b1 = 0.e-2*ran_gauss(2.5)
+set ele cor b2 = 1.e-2*ran_gauss(2.5)
+set ele cor b3 = 0.e-2*ran_gauss(2.5)
+set ele cor b4 = 1.e-2*ran_gauss(2.5)
+set ele cor b5 = 0.e-2*ran_gauss(2.5)
+set ele cor b6 = 1.e-2*ran_gauss(2.5)
+set ele cor b7 = 0.e-2*ran_gauss(2.5)
+set ele cor b8 = 1.e-2*ran_gauss(2.5)
+set ele cor b9 = 0.e-2*ran_gauss(2.5)
+set ele cor b10 = 1.e-2*ran_gauss(2.5)
+set ele cor* b0 = ele::cor##1[b0]
+set ele cor* b1 = ele::cor##1[b1]
+set ele cor* b2 = ele::cor##1[b2]
+set ele cor* b3 = ele::cor##1[b3]
+set ele cor* b4 = ele::cor##1[b4]
+set ele cor* b5 = ele::cor##1[b5]
+set ele cor* b6 = ele::cor##1[b6]
+set ele cor* b7 = ele::cor##1[b7]
+set ele cor* b8 = ele::cor##1[b8]
+set ele cor* b9 = ele::cor##1[b9]
+set ele cor* b10 = ele::cor##1[b10]
+
+! Additional random error
+change ele cor* b0 0.e-2*ran_gauss(2.5)
+change ele cor* b1 1.e-2*ran_gauss(2.5)
+change ele cor* b2 1.e-2*ran_gauss(2.5)
+change ele cor* b3 1.e-2*ran_gauss(2.5)
+change ele cor* b4 1.e-2*ran_gauss(2.5)
+change ele cor* b5 1.e-2*ran_gauss(2.5)
+change ele cor* b6 1.e-2*ran_gauss(2.5)
+change ele cor* b7 1.e-2*ran_gauss(2.5)
+change ele cor* b8 1.e-2*ran_gauss(2.5)
+change ele cor* b9 1.e-2*ran_gauss(2.5)
+change ele cor* b10 1.e-2*ran_gauss(2.5)
+
+! Also add skew errors
+! Systematic error
+set ele cor a0 = 0.e-2*ran_gauss(2.5)
+set ele cor a1 = 0.e-2*ran_gauss(2.5)
+set ele cor a2 = 0.e-2*ran_gauss(2.5)
+set ele cor a3 = 0.e-2*ran_gauss(2.5)
+set ele cor a4 = 0.e-2*ran_gauss(2.5)
+set ele cor a5 = 0.e-2*ran_gauss(2.5)
+set ele cor a6 = 0.e-2*ran_gauss(2.5)
+set ele cor a7 = 0.e-2*ran_gauss(2.5)
+set ele cor a8 = 0.e-2*ran_gauss(2.5)
+set ele cor a9 = 0.e-2*ran_gauss(2.5)
+set ele cor a10 = 0.e-2*ran_gauss(2.5)
+set ele cor* a0 = ele::cor##1[a0]
+set ele cor* a1 = ele::cor##1[a1]
+set ele cor* a2 = ele::cor##1[a2]
+set ele cor* a3 = ele::cor##1[a3]
+set ele cor* a4 = ele::cor##1[a4]
+set ele cor* a5 = ele::cor##1[a5]
+set ele cor* a6 = ele::cor##1[a6]
+set ele cor* a7 = ele::cor##1[a7]
+set ele cor* a8 = ele::cor##1[a8]
+set ele cor* a9 = ele::cor##1[a9]
+set ele cor* a10 = ele::cor##1[a10]
+
+! Additional random error
+change ele cor* a0 0.e-2*ran_gauss(2.5)
+change ele cor* a1 1.e-2*ran_gauss(2.5)
+change ele cor* a2 1.e-2*ran_gauss(2.5)
+change ele cor* a3 1.e-2*ran_gauss(2.5)
+change ele cor* a4 1.e-2*ran_gauss(2.5)
+change ele cor* a5 1.e-2*ran_gauss(2.5)
+change ele cor* a6 1.e-2*ran_gauss(2.5)
+change ele cor* a7 1.e-2*ran_gauss(2.5)
+change ele cor* a8 1.e-2*ran_gauss(2.5)
+change ele cor* a9 1.e-2*ran_gauss(2.5)
+change ele cor* a10 1.e-2*ran_gauss(2.5)
+
+set calc on

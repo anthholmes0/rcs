@@ -1,0 +1,66 @@
+{
+    "tao": {
+		"init": "dynamic_aperture/tao_dynamic_aperture.init",
+		"plot": "dynamic_aperture/plot_dynamic_aperture.init",
+		"-plot": "dynamic_aperture/plot_big.init"
+    },
+	
+    "lattice": {
+		"dir": "corrected_lattices",
+		"base": "RCS9GeV40CellV1_OO_HV_All_1002",
+		"-dir": "lattice_files",
+		"-base": "RCS9GeV40CellV1",
+		"ext": ".bmad"
+    },
+	
+    "beam": {
+		"emit_x": 150,
+		"emit_y": 10,
+		"location": "injection",
+		"unit": "nanometers"
+    },
+	
+    "output": {
+		"dir": "dynamic_aperture/da_data",
+		"tag": "QtH_100x100",
+		"ext": ".csv"
+    },
+
+    "analysis": {
+		"dir": "dynamic_aperture/da_analysis",
+		"tag": "Area_Incomplete",
+		"ext": ".csv",
+		"method": "Area"
+    },
+	
+    "da": {
+		"delta_pz": [0.000, 0.005, 0.010],
+		"n_points": 5,
+		"NOTE": "The length of delta_pz must match the length of pz in the tao_dynamic_aperture.init file"
+    },
+	
+    "tunes": {
+	"x": {
+	    "min": 28.25,
+	    "max": 28.50,
+	    "num": 100
+	},
+	"y": {
+	    "min": 28.25,
+	    "max": 28.50,
+	    "num": 100
+	}
+    },
+	
+    "chroms": {
+		"x": 1.0,
+		"y": 1.0
+    },
+	
+    "flags": {
+		"verbose": true,
+		"plot": true,
+		"pause": false,
+		"write": false
+    }
+}

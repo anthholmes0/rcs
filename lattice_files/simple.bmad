@@ -1,0 +1,33 @@
+
+!-----GLOBAL-----!
+
+beginning[e_tot] = 1e9
+parameter[geometry] = closed
+parameter[particle] = proton
+
+!-----ELEMENTS-----!
+
+b1: rbend, L = 1.0, g = 6.283 / 48.0, x_offset = 0.0, y_offset = 0.0, roll = 0.0, aperture = 1.6e-2, aperture_type = Elliptical, r0_mag = 15.0e-3
+b2: rbend, L = 2.0, g = 6.283 / 48.0, x_offset = 0.0, y_offset = 0.0, roll = 0.0, aperture = 1.6e-2, aperture_type = Elliptical, r0_mag = 15.0e-3
+
+dr: drift, L = 0.1, aperture = 1.6e-2, aperture_type = Elliptical
+
+qf: quadrupole, L = 0.5, k1 = +0.5, x_offset = 0.0, y_offset = 0.0, tilt = 0.0, aperture = 1.6e-2, aperture_type = Elliptical, r0_mag = 15.0e-3
+qd: quadrupole, L = 0.5, k1 = -0.3, x_offset = 0.0, y_offset = 0.0, tilt = 0.0, aperture = 1.6e-2, aperture_type = Elliptical, r0_mag = 15.0e-3
+
+sf: sextupole, L = 0.5, k2 = +0.2, r0_mag = 15.0e-3
+sd: sextupole, L = 0.5, k2 = -0.2, r0_mag = 15.0e-3
+
+cor: kicker, L = 0.25, hkick = 0.0, vkick = 0.0, aperture = 1.6e-2, aperture_type = Elliptical, r0_mag = 15.0e-3
+bpm: monitor, L = 0.02, aperture = 1.6e-2, aperture_type = Elliptical
+
+!-----LATTICE-----!
+
+qf_unit: line = (dr, qf, dr, bpm, dr, cor, dr)
+qd_unit: line = (dr, qd, dr, bpm, dr, cor, dr)
+
+fodo: line = (b1, qf_unit, b2, qd_unit, b1)
+arc: line = (fodo, sf, fodo, sd)
+lat: line = (6*arc)
+
+use, lat

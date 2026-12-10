@@ -1,0 +1,47 @@
+
+&tao_plot_page
+  plot_page%size = 800, 800
+  place(1) = 'r11', 'da'
+/
+
+&tao_template_plot
+  plot%name = 'da'
+  plot%x_axis_type = 'phase_space'
+  plot%n_graph = 1
+/
+
+&tao_template_graph
+  graph%name = 'g1'
+  graph%type = 'dynamic_aperture'
+  graph_index = 1
+  graph%x%label = 'x (mm)'
+  graph%x_axis_scale_factor = 1000 ! Plot in mm.
+  graph%y%label = 'y (mm)'
+  curve(1)%line%color = 'red'
+  curve(1)%data_type = 'beam_ellipse'
+  curve(1)%line%width = 5
+  curve(1)%legend_text = '6 sigma beam ellipse'
+  curve(1)%draw_symbols = F
+  curve(1)%y_axis_scale_factor = 1000 ! Plot in mm.
+  
+  curve(2)%data_type = 'dynamic_aperture'
+  curve(2)%data_index = 1
+  curve(2)%line%color = 'blue'
+  curve(2)%symbol%color = 'blue'
+  curve(2)%draw_symbols = T
+  curve(2)%y_axis_scale_factor = 1000
+  
+  curve(3)%data_type = 'dynamic_aperture'
+  curve(3)%data_index = 2
+  curve(3)%line%color = 'purple'
+  curve(3)%symbol%color = 'purple'
+  curve(3)%draw_symbols = T
+  curve(3)%y_axis_scale_factor = 1000
+  
+  curve(4)%data_type = 'dynamic_aperture'
+  curve(4)%data_index = 3
+  curve(4)%line%color = 'green'
+  curve(4)%symbol%color = 'green'
+  curve(4)%draw_symbols = T
+  curve(4)%y_axis_scale_factor = 1000
+/

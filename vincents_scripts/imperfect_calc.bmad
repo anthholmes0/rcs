@@ -1,0 +1,19 @@
+pipe -write base_pipe_output.dat ring_general
+pipe -append base_pipe_output.dat spin_polarization
+pipe -append base_pipe_output.dat spin_resonance
+show -write base_gmap_file.dat spin -g_map -ele beginning
+
+
+
+! m_electron
+! anom_moment_electron
+do ii=2,42,1
+  set ele beginning[e_tot] = [[ii]]*m_electron/anom_moment_electron
+
+  show universe
+  pipe -append base_pipe_output.dat ring_general
+  pipe -append base_pipe_output.dat spin_polarization
+  pipe -append base_pipe_output.dat spin_resonance
+
+  show -append base_gmap_file.dat spin -g_map -ele beginning
+enddo

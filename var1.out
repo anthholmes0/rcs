@@ -1,0 +1,40 @@
+ QF[K1] =  2.88110866889007555E-001
+ QD[K1] = -2.94995664844153682E-001
+ SF[K2] = -1.85072636510386435E+000
+ SD[K2] =  4.76085769611951548E+000
+ 
+ end_file
+ 
+ 
+ ! Top 10
+ 
+ Constraints                       Ref_Ele    Start_Ele   Ele/S        Meas-or-Lim    Model       Merit      Max_Loc
+ tunes[2]        lat::phase.b[END] - lat::phase.b[BEGINNING] <target>   1.7851E+02   1.7851E+02  1.181E-16
+ chrom[2]        chrom.b <target>                                       1.0000E+00   1.0000E+00  5.870E-17
+ tunes[1]        lat::phase.a[END] - lat::phase.a[BEGINNING] <target>   1.7649E+02   1.7649E+02  3.960E-17
+ chrom[1]        chrom.a <target>                                       1.0000E+00   1.0000E+00  1.489E-18
+ sextupoles[2]   SD[K2]                                  103.01        -1.0000E+30   4.7609E+00  0.000E+00
+ sextupoles[1]   SF[K2]                                  111.24        -1.0000E+30  -1.8507E+00  0.000E+00
+ quadrupoles[2]  QD[K1]                                  169.73        -1.0000E+30  -2.9500E-01  0.000E+00
+ quadrupoles[1]  QF[K1]                                  161.50        -1.0000E+30   2.8811E-01  0.000E+00
+ Constraints                       Ref_Ele    Start_Ele   Ele/S        Meas-or-Lim    Model       Merit      Max_Loc
+ 
+  Figure of merit: 2.178476E-16
+ 
+ List of non-zero contributors to the Merit Function:
+ Name                                          Merit           Sigma [= sqrt(Chi^2/N)]
+ tunes.1                                       1.5766E-16      8.8786E-11
+ chrom.1                                       6.0189E-17      5.4859E-10
+ 
+ Constraints                       Ref_Ele    Start_Ele   Ele/S        Meas-or-Lim    Model       Merit      Max_Loc
+ tunes[1]        lat::phase.a[END] - lat::phase.a[BEGINNING] <target>   1.7649E+02   1.7649E+02  3.960E-17
+ tunes[2]        lat::phase.b[END] - lat::phase.b[BEGINNING] <target>   1.7851E+02   1.7851E+02  1.181E-16
+ chrom[1]        chrom.a <target>                                       1.0000E+00   1.0000E+00  1.489E-18
+ chrom[2]        chrom.b <target>                                       1.0000E+00   1.0000E+00  5.870E-17
+ quadrupoles[1]  QF[K1]                                  161.50        -1.0000E+30   2.8811E-01  0.000E+00
+ quadrupoles[2]  QD[K1]                                  169.73        -1.0000E+30  -2.9500E-01  0.000E+00
+ sextupoles[1]   SF[K2]                                  111.24        -1.0000E+30  -1.8507E+00  0.000E+00
+ sextupoles[2]   SD[K2]                                  103.01        -1.0000E+30   4.7609E+00  0.000E+00
+ Constraints                       Ref_Ele    Start_Ele   Ele/S        Meas-or-Lim    Model       Merit      Max_Loc
+ 
+  Figure of merit: 2.178476E-16

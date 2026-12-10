@@ -1,0 +1,75 @@
+
+!----------GENERAL----------!
+
+&tao_params
+  global%plot_on = T
+  global%n_opti_cycles = 20
+  global%n_opti_loops = 1
+  global%srdt_use_cache = T	! The srdt's are for DA analysis but I have no idea what they do
+  global%srdt_gen_n_slices = 1	! ''
+  global%srdt_sxt_n_slices = 1	! ''
+  bmad_com%taylor_order = 5
+/
+
+!----------DYNAMIC APERTURE----------!
+
+&tao_dynamic_aperture
+  ix_universe = 1
+  pz = 0.00, 0.005, 0.010	! Overwritten by default params, NOTE the length of delta_pz in default_params must match the length of pz
+  da_param%n_angle = 5		! ''
+  da_param%min_angle = 0
+  da_param%max_angle = 3.141592653589793
+  da_param%n_turn = 1000
+  da_param%abs_accuracy = 1e-4
+  a_emit = 130.0E-09		! Idk if these values are 1-sigma or not???
+  b_emit = 65.0E-09
+  ellipse_scale = 1
+/
+
+!----------DATA----------!
+
+&tao_d2_data			! We want the tunes to equal the target tunes
+  d2_data%name = 'tunes'	! Note: the tune meas values (the target tunes) get set by the user when executing the script
+  universe = '1'
+  n_d1_data = 1
+/
+
+&tao_d1_data
+  ix_d1_data = 1
+  d1_data%name = ''
+  
+  datum(1) = 'expression: lat::phase.a[END] - lat::phase.a[BEGINNING]'	'' '' '' 'target' 0.0 10000
+  datum(2) = 'expression: lat::phase.b[END] - lat::phase.b[BEGINNING]'	'' '' '' 'target' 0.0 10000
+/
+
+&tao_d2_data			! We want the chroms to be a small positive value--ie 1.0
+  d2_data%name = 'chrom'
+  universe = '1'
+  n_d1_data = 1
+/
+
+&tao_d1_data
+  ix_d1_data = 1
+  d1_data%name = ''
+  
+  datum(1) = 'chrom.a'	'' '' '' 'target' 1.0 100
+  datum(2) = 'chrom.b'	'' '' '' 'target' 1.0 100
+/
+
+!----------VARS----------!
+
+&tao_var			! Quadrupole Strengths
+  v1_var%name = 'quadrupoles'	! The lack of a -no_grouping tag means tao will treat the strength of all the qf/(qd) elements as a single variable
+  var(1)%ele_name = 'qf'
+  var(2)%ele_name = 'qd'
+  default_step = 1e-6
+  default_attribute = 'k1'
+/
+
+&tao_var			! Sextupole Strengths
+  v1_var%name = 'sextupoles'	! The lack of a -no_grouping tag means tao will treat the strength of all the sf/(sd) elements as a single variable
+  var(1)%ele_name = 'sf'
+  var(2)%ele_name = 'sd'
+  default_step = 1e-6
+  default_attribute = 'k2'
+/

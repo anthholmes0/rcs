@@ -1,0 +1,161 @@
+\documentclass[]{article}
+
+\usepackage[margin=1.5in]{geometry}
+\usepackage{graphicx}
+\usepackage{enumitem}
+
+%opening
+\title{40 Cell RCS BPM/Corrector Configuration Study}
+\author{A. Holmes \\ \\ C-A Department}
+\date{\today}
+
+\begin{document}
+	
+\maketitle
+	
+\begin{abstract}
+	%The 40 Cell RCS Lattice (V1) was misaligned and the closed orbit was optimized with Tao using different BPM configurations. The closed orbit rms of 16 corrected lattices and the polarization transmission to 9 GeV of 10 corrected lattices were found for the different BPM configurations. The analysis shows that 50\% of the BPMs may be removed in either a single plane or dual plane configuration while maintaining polarization transmission to 9 GeV greater than 95\% on average, with losses relative to the full BPM suite of less than 1\% on average.
+\end{abstract}
+	
+\tableofcontents
+\listoffigures
+
+\newpage
+
+\section{Introduction}
+
+\begin{center}
+	\textit{This note is a continuation of the BPM configuration study referenced in this article.}
+\end{center}
+
+The results found in [1] show that it is feasible to remove 50\% of the BPMs from the RCS design while keeping enough capacity for orbit correction to align the machine and preserve $>$95\% polarization to 9 GeV, even with a basic (polarization-blind) orbit correction scheme. As a result of that study, the BPM layout in the RCS currently plans to use dual-plane BPMs at only the vertical beta-maxes. 
+
+As part of the continued effort to reduce the initial build-out cost of the RCS, it has also been asked if the number of correctors can also be reduced by 50\%, again while maintaining high polarization transmission. This study examines the ability of different corrector configurations to correct the closed orbit of an initially misaligned lattice using the reduced BPM configuration, while checking to ensure polarization is maintained.
+
+To that end, two corrector configurations were analyzed in addition to the full corrector suite, using both the reduced BPM configuration and the full BPM suite. The first configuration keeps horizontal correctors at the horizontal beta-maxes and vertical correctors at the vertical beta-maxes, which provides more corrective power but has the horizontal correctors are located in-between the horizontal BPMs in the reduced BPM configuration. The second configuration keeps the horizontal and vertical correctors at the vertical beta-maxes and discards the others, this provides less horizontal corrective power but pairs the horizontal correctors with the horizontal BPMs in the reduced BPM configuration.
+
+\subsection{Plot Notation}
+The two corrector configurations being examined are termed `single-plane' and `dual-plane' in the plots. The single-plane configuration has horizontal correctors at the horizontal beta-maxes and vertical correctors at the vertical beta-maxes. The dual-plane configuration has both horiztonal and vertical correctors at the vertical beta-maxes. The reduced BPM configuration is also termed `dual-plane' to mirror this convention.
+
+\section{Methods}
+
+\begin{center}
+	\textit{The misalignments applied were the same as is [1], and are copied here for completeness. The orbit correction algorithm was modified slightly from [1] and is detailed in full.}
+\end{center}
+
+Each Corrector/BPM configuration was used to correct the closed orbit of 16 misaligned 40 Cell RCS (V1) lattices. The same 16 random seed values (1001-1016) were used for reproducibility.
+
+\subsection{Misalignment}
+
+The lattice elements (dipoles, quadrupoles, sextupoles, correctors) were given Gaussian distributed $x$ and $y$ offsets with an RMS of 0.1 mm and rolls with an RMS of 0.4 mrad. All Gaussians were truncated to $\pm2.5\sigma$. These values are taken from W. Bergan [2].
+
+Multipole and skew errors were applied to all elements in addition to the misalignments. For each magnet type, a set of multipole errors was generated representing unavoidable design errors. The relative RMS magnitudes of the non-forbidden multipoles were $6\cdot10^{-4}$ for the dipoles and quadrupoles, $3\cdot10^{-4}$ for the sextupoles, and $1\cdot10^{-2}$ for the correctors. The relative multipole strengths are evaluated 15 mm off-axis. Each element received additional random multipole errors with relative RMS magnitude $2\cdot10^{-4}$ for the dipoles and quadrupoles, $1\cdot10^{-4}$ for the sextupoles, and $1\cdot10^{-2}$ for the correctors. Random skew errors were given to all elements, with relative RMS magnitude $2\cdot10^{-4}$ for the dipoles and sextupoles, $1\cdot10^{-4}$ for the sextupoles, and $1\cdot10^{-2}$ for the correctors. These values are taken from W. Bergan with sextupole errors halved, per W. Bergan [2].
+
+Electrical and mechanical errors in the BPMs were represented by giving the measured data of the BPMs in Tao a small $x$ and $y$ offset---generated as the sum of the adjacent quadrupole's $x$ and $y$ offset plus a secondary Gaussian distributed error with an RMS of 0.1 mm [2]. This drives the optimizer towards a small non-zero orbit, which can be expected to have $x$ and $y$ rms values on the order of 0.1 mm.
+
+\subsection{Optimization}
+
+Tao's built-in \textit{lm} optimizer was used to correct the closed orbit, tunes, and chromaticities of each misaligned lattice [3].
+
+Orbit data was supplied to the optimizer in two forms: orbit $x$ and $y$ position at the BPMs (BPM configuration dependent), and a 'match' condition to minimize the difference in $x, y, x', y'$ between the end and beginning of the lattice (BPM configuration independent). Other data supplied were the tunes, chromaticities, and selected corrector strengths to limit integrated kick strength to 0.25 mrad.
+
+The variables supplied to the optimizer were the selected correctors' horizontal and vertical kick strengths, the strengths of the focusing and defocusing quadrupole families, and the strengths of the focusing and defocusing sextupole families.
+
+Lattice correction was done in a multi-step process. The lattice geometry was set to open and the misalignments were applied. Orbit optimizations using the selected correctors were done using the orbit $x$, $y$ positions at the chosen BPMs and the match condition until there was no significant improvement in the orbit rms values. The lattice geometry was closed and another orbit optimization was performed. The tunes were corrected towards target values of $Q_x = 28.37782$, $Q_y = 28.287773$ using the tune data and quadrupole variables. The chromaticities were corrected towards target values of $+1$ in both planes using the chromaticity data and sextupole variables. A second tune correction followed by a second orbit correction was done to minimize introduced errors. 
+
+In contrast to [1], no optimization using all data and variables was performed. It was found that on rare occasion the 'full' optimization would fail and cause significant orbit growth. It does not appear that this ever occurred in the original BPM study.
+
+This orbit correction scheme is `polarization blind'. It only tries to minimize the BPM readbacks, and does not have any knowledge of imperfection resonances. More robust orbit correction algorithms could be implemented to try and boost the polarization transmission. Even so, the polarization transmission of these corrected lattices averages above 95\% in all configurations, as detailed in the results section below.
+
+\section{Results}
+
+Two metrics were used to compare the different corrector configurations: the closed orbit rms and the polarization transmission. Intensity transmission up the ramp was also checked for one data set (OO\_HV\_Single). The closed orbit rms was calculated as the rms value of the beam position at all the BPM locations in the full suite, irrespective of which BPMs were used during the correction. Since the BPMs' measured values were given a small offset on the order of 0.1 mm, it is expected that the optimizer could only reduce the orbit rms to ~0.1 mm in the best case.
+
+\subsection{Orbit RMS}
+
+Figure \ref{RMS} shows the $x, y$-rms values for the 16 random seeds after orbit correction using the six different BPM/corrector configuration combinations. Means and one standard deviation are indicated by the shaded ellipses. The average $x, y$-rms for each BPM/corrector configuration are given in Table \ref{tab:RMS}, along with the average maximum $x, y$ orbit excursion.
+
+\begin{figure}[h!]
+	\hspace{-0.5in}
+	\includegraphics[width=1.1\linewidth]{BPMs_and_Correctors_RMS_New.png}
+	\caption{Caption.}
+	\label{RMS}
+\end{figure}
+
+Two features are prominent: the dual-plane BPM configurations have significantly larger $x$-rms values, and the reduced corrector configurations have notably smaller $y$-rms values. It was already found in [1] that the dual-plane BPM configuration produces orbits with larger $x$-rms values, but this does not have a significant impact on polarization transmission, so long as the dynamic aperture remains large enough to maintain optimal intensity transmission. That the $y$-rms is smaller with fewer correctors is surprising---this is elaborated upon in Section 3.3.
+
+\begin{table}
+	\caption{CAPTION}
+	\label{tab:RMS}
+	\hspace{-0.3in}
+	\begin{tabular}{ |c|c|c|c|c|c| }
+		\hline
+		BPM Config. & Corrector Config. & $x$-rms [mm] & $y$-rms [mm] & $x$-max [mm] & $y$-max [mm] \\
+		\hline
+		All & All & 0.135 $\pm$ 0.004 & 0.134 $\pm$ 0.006 & 0.348 $\pm$ 0.041 & 0.336 $\pm$ 0.039 \\
+		All & Single-Plane & 0.100 $\pm$ 0.007 & 0.100 $\pm$ 0.006 & 0.287 $\pm$ 0.048 & 0.305 $\pm$ 0.051 \\
+		All & Dual-Plane & 0.153 $\pm$ 0.011 & 0.100 $\pm$ 0.006 & 0.443 $\pm$ 0.071 & 0.305 $\pm$ 0.050 \\
+		Dual-Plane & All & 0.336 $\pm$ 0.023 & 0.128 $\pm$ 0.006 & 1.302 $\pm$ 0.338 & 0.414 $\pm$ 0.100 \\
+		Dual-Plane & Single-Plane & 0.504 $\pm$ 0.133 & 0.109 $\pm$ 0.005 & 1.852 $\pm$ 0.575 & 0.326 $\pm$ 0.039 \\
+		Dual-Plane & Dual-Plane & 0.418 $\pm$ 0.029 & 0.109 $\pm$ 0.005 & 1.439 $\pm$ 0.228 & 0.328 $\pm$ 0.038 \\
+		\hline
+	\end{tabular}
+\end{table}
+
+\subsection{Polarization}
+
+\begin{figure}[h!]
+	\hspace{-0.5in}
+	\includegraphics[width=1.1\linewidth]{Pol_by_Config.png}
+	\caption{Caption.}
+	\label{POL}
+\end{figure}
+
+\begin{figure}[h!]
+	\hspace{-0.5in}
+	\includegraphics[width=1.1\linewidth]{Pol_by_Seed.png}
+	\caption{Caption.}
+	\label{SEED}
+\end{figure}
+
+\subsection{Effect of Fewer Correctors on the Vertical Orbit RMS}
+
+\begin{figure}[h!]
+	\hspace{-0.5in}
+	\includegraphics[width=1.1\linewidth]{Orbit_All_All_1008.png}
+	\caption{Caption.}
+	\label{ALL}
+\end{figure}
+
+\begin{figure}[h!]
+	\hspace{-0.5in}
+	\includegraphics[width=1.1\linewidth]{Orbit_OO_HV_Single_1008.png}
+	\caption{Caption.}
+	\label{SINGLE}
+\end{figure}
+
+\begin{figure}[h!]
+	\hspace{-0.5in}
+	\includegraphics[width=1.1\linewidth]{Orbit_OO_HV_Dual_1008.png}
+	\caption{Caption.}
+	\label{DUAL}
+\end{figure}
+
+
+\section{Conclusion}
+
+
+
+\section{References}
+
+\begin{enumerate}[label={[\arabic*]}, itemindent=-0.15in]
+	\item ME BITCHES. “I DID THAT SHIT”. August 2026.
+	\item W. Bergan et al., “Status of the rapid cycling synchrotron optics”, presented at IPAC'26, Deauville, France, May 2026, pp. 382-385. doi:10.18429/JACoW-IPAC2026-MOP1302
+	\item D. Sagan, “Bmad: A relativistic charged particle simulation library”, Nucl. Instrum. Methods Phys. Res. A, vol. 558, no. 1, pp. 356–359, 2006. doi:10.1016/j.nima.2005.11.001
+\end{enumerate}
+
+\subsection{Acknowledgments}
+
+BIG thansk to my homies vinny and bill.
+
+\end{document}

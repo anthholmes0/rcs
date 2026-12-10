@@ -1,0 +1,412 @@
+
+!===================================================================!
+! This file is called by the correct_lattice.py script			    !
+! 																    !
+! The magnet elements are given a random x_offset, y_offset, and	!
+! tilt/roll (no x_pitch/y_pitch--although I dont know why)			!
+!																	!
+! The x_offset/y_offset are on the order of 0.1mm, the tilt/roll is !
+! on the order of 0.4mrad--although these values are semi arbitrary !
+! 																	!
+! The BPMs are 'misaligned' by setting their meas value to a small  !
+! random number (order 0.1mm), which causes the optimizer to align	!
+! the orbit with the offset meas value								!
+!																	!
+! The magnets are also given multipole and skew errors:				!
+! (1) A 'systematic' error, which is equal for all magnets of the   !
+!    same type (imagine a systematic manufacturing defect), and     !
+! (2) A 'random' error, which is added to each element individually !
+!																	!
+! All random samples are taken using ran_gauss(sig_cut) with        !
+! sig_cut = 2.5, this constrains the random values to +/- 2.5 sigma !
+!																	!
+!===================================================================!
+
+! Pause lattice calculation/replotting until all the misalignments are made
+set calc off
+
+
+!----------MISALIGNMENT----------!
+
+!-----DIPOLES-----!
+
+change ele sbend::* x_offset 1.0e-4*ran_gauss(2.5)	! NOTE: DO NOT PUT SPACES AROUND THE '*' OR BMAD WILL IGNORE THE RAN_GAUSS FACTOR
+change ele sbend::* y_offset 1.0e-4*ran_gauss(2.5)
+change ele sbend::* roll 	 4.0e-4*ran_gauss(2.5)
+
+!-----QUADRUPOLES-----!
+
+change ele quadrupole::* x_offset 1.0e-4*ran_gauss(2.5)
+change ele quadrupole::* y_offset 1.0e-4*ran_gauss(2.5)
+change ele quadrupole::* tilt 	  4.0e-4*ran_gauss(2.5)
+
+!-----SEXTUPOLES-----!
+
+change ele sextupole::* x_offset 1.0e-4*ran_gauss(2.5)
+change ele sextupole::* y_offset 1.0e-4*ran_gauss(2.5)
+change ele sextupole::* tilt 	 4.0e-4*ran_gauss(2.5)
+
+!-----CORRECTORS-----!
+
+change ele cor* x_offset 1.0e-4*ran_gauss(2.5)
+change ele cor* y_offset 1.0e-4*ran_gauss(2.5)
+change ele cor* tilt 	 4.0e-4*ran_gauss(2.5)
+
+!-------BPMS-------!								! This has the effect of causing the optimizer to optimize to a non-zero orbit
+
+set dat orbit.x[:]|meas = ele::quadrupole::*[x_offset]|model + 1.0e-4*ran_gauss(2.5)	! Assumes the bpm is slightly misaligned from the  misalignment of it's upstream quad
+set dat orbit.y[:]|meas = ele::quadrupole::*[y_offset]|model + 1.0e-4*ran_gauss(2.5)	! Assuming the bpms are all associated with a 'parent' quad
+
+
+!----------MAGNET ERRORS----------!
+
+!-----DIPOLES-----!
+
+!---MULTIPOLE---!
+
+! SYSTEMATIC !
+
+set ele sbend::*##1 b0  = 0.0e-4*ran_gauss(2.5)		! Give the first dipole element random multipole errors (some orders at least)
+set ele sbend::*##1 b1  = 0.0e-4*ran_gauss(2.5)
+set ele sbend::*##1 b2  = 6.0e-4*ran_gauss(2.5)
+set ele sbend::*##1 b3  = 0.0e-4*ran_gauss(2.5)
+set ele sbend::*##1 b4  = 6.0e-4*ran_gauss(2.5)
+set ele sbend::*##1 b5  = 0.0e-4*ran_gauss(2.5)
+set ele sbend::*##1 b6  = 6.0e-4*ran_gauss(2.5)
+set ele sbend::*##1 b7  = 0.0e-4*ran_gauss(2.5)
+set ele sbend::*##1 b8  = 6.0e-4*ran_gauss(2.5)
+set ele sbend::*##1 b9  = 0.0e-4*ran_gauss(2.5)
+set ele sbend::*##1 b10 = 6.0e-4*ran_gauss(2.5)
+
+set ele sbend::* b0  = ele::sbend::*##1[b0]			! Set all sbend elements' multipole errors equal to the first dipole element's multipole errors
+set ele sbend::* b1  = ele::sbend::*##1[b1]
+set ele sbend::* b2  = ele::sbend::*##1[b2]
+set ele sbend::* b3  = ele::sbend::*##1[b3]
+set ele sbend::* b4  = ele::sbend::*##1[b4]
+set ele sbend::* b5  = ele::sbend::*##1[b5]
+set ele sbend::* b6  = ele::sbend::*##1[b6]
+set ele sbend::* b7  = ele::sbend::*##1[b7]
+set ele sbend::* b8  = ele::sbend::*##1[b8]
+set ele sbend::* b9  = ele::sbend::*##1[b9]
+set ele sbend::* b10 = ele::sbend::*##1[b10]
+
+! RANDOM !
+
+change ele sbend::* b0  2.0e-4*ran_gauss(2.5)		! Add additional multipole errors (all orders) to each dipole element individually
+change ele sbend::* b1  2.0e-4*ran_gauss(2.5)
+change ele sbend::* b2  2.0e-4*ran_gauss(2.5)
+change ele sbend::* b3  2.0e-4*ran_gauss(2.5)
+change ele sbend::* b4  2.0e-4*ran_gauss(2.5)
+change ele sbend::* b5  2.0e-4*ran_gauss(2.5)
+change ele sbend::* b6  2.0e-4*ran_gauss(2.5)
+change ele sbend::* b7  2.0e-4*ran_gauss(2.5)
+change ele sbend::* b8  2.0e-4*ran_gauss(2.5)
+change ele sbend::* b9  2.0e-4*ran_gauss(2.5)
+change ele sbend::* b10 2.0e-4*ran_gauss(2.5)
+
+!---SKEW---!
+
+! SYSTEMATIC !
+
+set ele sbend::*##1 a0  = 0.0e-4*ran_gauss(2.5)		! Give the first dipole element random skew errors (NOTE: these are all zero--why?)
+set ele sbend::*##1 a1  = 0.0e-4*ran_gauss(2.5)
+set ele sbend::*##1 a2  = 0.0e-4*ran_gauss(2.5)
+set ele sbend::*##1 a3  = 0.0e-4*ran_gauss(2.5)
+set ele sbend::*##1 a4  = 0.0e-4*ran_gauss(2.5)
+set ele sbend::*##1 a5  = 0.0e-4*ran_gauss(2.5)
+set ele sbend::*##1 a6  = 0.0e-4*ran_gauss(2.5)
+set ele sbend::*##1 a7  = 0.0e-4*ran_gauss(2.5)
+set ele sbend::*##1 a8  = 0.0e-4*ran_gauss(2.5)
+set ele sbend::*##1 a9  = 0.0e-4*ran_gauss(2.5)
+set ele sbend::*##1 a10 = 0.0e-4*ran_gauss(2.5)
+
+set ele sbend::* a0  = ele::sbend::*##1[a0]			! Set all sbend elements' skew errors equal to the first dipole element's skew errors
+set ele sbend::* a1  = ele::sbend::*##1[a1]
+set ele sbend::* a2  = ele::sbend::*##1[a2]
+set ele sbend::* a3  = ele::sbend::*##1[a3]
+set ele sbend::* a4  = ele::sbend::*##1[a4]
+set ele sbend::* a5  = ele::sbend::*##1[a5]
+set ele sbend::* a6  = ele::sbend::*##1[a6]
+set ele sbend::* a7  = ele::sbend::*##1[a7]
+set ele sbend::* a8  = ele::sbend::*##1[a8]
+set ele sbend::* a9  = ele::sbend::*##1[a9]
+set ele sbend::* a10 = ele::sbend::*##1[a10]
+
+! RANDOM !
+
+change ele sbend::* a0  2.0e-4*ran_gauss(2.5)		! Add additional skew errors (all orders) to each dipole element individually
+change ele sbend::* a1  2.0e-4*ran_gauss(2.5)
+change ele sbend::* a2  2.0e-4*ran_gauss(2.5)
+change ele sbend::* a3  2.0e-4*ran_gauss(2.5)
+change ele sbend::* a4  2.0e-4*ran_gauss(2.5)
+change ele sbend::* a5  2.0e-4*ran_gauss(2.5)
+change ele sbend::* a6  2.0e-4*ran_gauss(2.5)
+change ele sbend::* a7  2.0e-4*ran_gauss(2.5)
+change ele sbend::* a8  2.0e-4*ran_gauss(2.5)
+change ele sbend::* a9  2.0e-4*ran_gauss(2.5)
+change ele sbend::* a10 2.0e-4*ran_gauss(2.5)
+
+!-----QUADRUPOLES-----!
+
+!---MULTIPOLE---!
+
+! SYSTEMATIC !
+
+set ele quadrupole::*##1 b0  = 0.0e-4*ran_gauss(2.5)	! Give the first quadrupole element random multipole errors (some orders at least)
+set ele quadrupole::*##1 b1  = 0.0e-4*ran_gauss(2.5)
+set ele quadrupole::*##1 b2  = 0.0e-4*ran_gauss(2.5)
+set ele quadrupole::*##1 b3  = 0.0e-4*ran_gauss(2.5)
+set ele quadrupole::*##1 b4  = 0.0e-4*ran_gauss(2.5)
+set ele quadrupole::*##1 b5  = 6.0e-4*ran_gauss(2.5)
+set ele quadrupole::*##1 b6  = 0.0e-4*ran_gauss(2.5)
+set ele quadrupole::*##1 b7  = 0.0e-4*ran_gauss(2.5)
+set ele quadrupole::*##1 b8  = 0.0e-4*ran_gauss(2.5)
+set ele quadrupole::*##1 b9  = 6.0e-4*ran_gauss(2.5)
+set ele quadrupole::*##1 b10 = 0.0e-4*ran_gauss(2.5)
+
+set ele quadrupole::* b0  = ele::quadrupole::*##1[b0]	! Set all quad elements' multipole errors equal to the first quad element's multipole errors
+set ele quadrupole::* b1  = ele::quadrupole::*##1[b1]
+set ele quadrupole::* b2  = ele::quadrupole::*##1[b2]
+set ele quadrupole::* b3  = ele::quadrupole::*##1[b3]
+set ele quadrupole::* b4  = ele::quadrupole::*##1[b4]
+set ele quadrupole::* b5  = ele::quadrupole::*##1[b5]
+set ele quadrupole::* b6  = ele::quadrupole::*##1[b6]
+set ele quadrupole::* b7  = ele::quadrupole::*##1[b7]
+set ele quadrupole::* b8  = ele::quadrupole::*##1[b8]
+set ele quadrupole::* b9  = ele::quadrupole::*##1[b9]
+set ele quadrupole::* b10 = ele::quadrupole::*##1[b10]
+
+! RANDOM !
+
+change ele quadrupole::* b0  2.0e-4*ran_gauss(2.5)		! Add additional multipole errors (all orders) to each quadrupole element individually
+change ele quadrupole::* b1  2.0e-4*ran_gauss(2.5)
+change ele quadrupole::* b2  2.0e-4*ran_gauss(2.5)
+change ele quadrupole::* b3  2.0e-4*ran_gauss(2.5)
+change ele quadrupole::* b4  2.0e-4*ran_gauss(2.5)
+change ele quadrupole::* b5  2.0e-4*ran_gauss(2.5)
+change ele quadrupole::* b6  2.0e-4*ran_gauss(2.5)
+change ele quadrupole::* b7  2.0e-4*ran_gauss(2.5)
+change ele quadrupole::* b8  2.0e-4*ran_gauss(2.5)
+change ele quadrupole::* b9  2.0e-4*ran_gauss(2.5)
+change ele quadrupole::* b10 2.0e-4*ran_gauss(2.5)
+
+!---SKEW---!
+
+! SYSTEMATIC !
+
+set ele quadrupole::*##1 a0  = 0.0e-4*ran_gauss(2.5)	! Give the first quadrupole element random skew errors (NOTE: these are all zero--why?)
+set ele quadrupole::*##1 a1  = 0.0e-4*ran_gauss(2.5)
+set ele quadrupole::*##1 a2  = 0.0e-4*ran_gauss(2.5)
+set ele quadrupole::*##1 a3  = 0.0e-4*ran_gauss(2.5)
+set ele quadrupole::*##1 a4  = 0.0e-4*ran_gauss(2.5)
+set ele quadrupole::*##1 a5  = 0.0e-4*ran_gauss(2.5)
+set ele quadrupole::*##1 a6  = 0.0e-4*ran_gauss(2.5)
+set ele quadrupole::*##1 a7  = 0.0e-4*ran_gauss(2.5)
+set ele quadrupole::*##1 a8  = 0.0e-4*ran_gauss(2.5)
+set ele quadrupole::*##1 a9  = 0.0e-4*ran_gauss(2.5)
+set ele quadrupole::*##1 a10 = 0.0e-4*ran_gauss(2.5)
+
+set ele quadrupole::* a0  = ele::quadrupole::*##1[a0]	! Set all quad elements' skew errors equal to the first quad element's skew errors
+set ele quadrupole::* a1  = ele::quadrupole::*##1[a1]
+set ele quadrupole::* a2  = ele::quadrupole::*##1[a2]
+set ele quadrupole::* a3  = ele::quadrupole::*##1[a3]
+set ele quadrupole::* a4  = ele::quadrupole::*##1[a4]
+set ele quadrupole::* a5  = ele::quadrupole::*##1[a5]
+set ele quadrupole::* a6  = ele::quadrupole::*##1[a6]
+set ele quadrupole::* a7  = ele::quadrupole::*##1[a7]
+set ele quadrupole::* a8  = ele::quadrupole::*##1[a8]
+set ele quadrupole::* a9  = ele::quadrupole::*##1[a9]
+set ele quadrupole::* a10 = ele::quadrupole::*##1[a10]
+
+! RANDOM !
+
+change ele quadrupole::* a0  2.0e-4*ran_gauss(2.5)		! Add additional skew errors (all orders) to each quadrupole element individually
+change ele quadrupole::* a1  2.0e-4*ran_gauss(2.5)
+change ele quadrupole::* a2  2.0e-4*ran_gauss(2.5)
+change ele quadrupole::* a3  2.0e-4*ran_gauss(2.5)
+change ele quadrupole::* a4  2.0e-4*ran_gauss(2.5)
+change ele quadrupole::* a5  2.0e-4*ran_gauss(2.5)
+change ele quadrupole::* a6  2.0e-4*ran_gauss(2.5)
+change ele quadrupole::* a7  2.0e-4*ran_gauss(2.5)
+change ele quadrupole::* a8  2.0e-4*ran_gauss(2.5)
+change ele quadrupole::* a9  2.0e-4*ran_gauss(2.5)
+change ele quadrupole::* a10 2.0e-4*ran_gauss(2.5)
+
+!-----SEXTUPOLES-----!
+
+!---MULTIPOLE---!
+
+! SYSTEMATIC !
+
+set ele sextupole::*##1 b0  = 0.0e-4*ran_gauss(2.5)		! Give the first sextupole element random multipole errors (well one order at least)
+set ele sextupole::*##1 b1  = 0.0e-4*ran_gauss(2.5)
+set ele sextupole::*##1 b2  = 0.0e-4*ran_gauss(2.5)
+set ele sextupole::*##1 b3  = 0.0e-4*ran_gauss(2.5)
+set ele sextupole::*##1 b4  = 0.0e-4*ran_gauss(2.5)
+set ele sextupole::*##1 b5  = 0.0e-4*ran_gauss(2.5)
+set ele sextupole::*##1 b6  = 0.0e-4*ran_gauss(2.5)
+set ele sextupole::*##1 b7  = 0.0e-4*ran_gauss(2.5)
+set ele sextupole::*##1 b8  = 3.0e-4*ran_gauss(2.5)
+set ele sextupole::*##1 b9  = 0.0e-4*ran_gauss(2.5)
+set ele sextupole::*##1 b10 = 0.0e-4*ran_gauss(2.5)
+
+set ele sextupole::* b0  = ele::sextupole::*##1[b0]		! Set all sext elements' multipole errors equal to the first sext element's multipole errors
+set ele sextupole::* b1  = ele::sextupole::*##1[b1]
+set ele sextupole::* b2  = ele::sextupole::*##1[b2]
+set ele sextupole::* b3  = ele::sextupole::*##1[b3]
+set ele sextupole::* b4  = ele::sextupole::*##1[b4]
+set ele sextupole::* b5  = ele::sextupole::*##1[b5]
+set ele sextupole::* b6  = ele::sextupole::*##1[b6]
+set ele sextupole::* b7  = ele::sextupole::*##1[b7]
+set ele sextupole::* b8  = ele::sextupole::*##1[b8]
+set ele sextupole::* b9  = ele::sextupole::*##1[b9]
+set ele sextupole::* b10 = ele::sextupole::*##1[b10]
+
+! RANDOM !
+
+change ele sextupole::* b0  1.0e-4*ran_gauss(2.5)		! Add additional multipole errors (all orders) to each sextupole element individually
+change ele sextupole::* b1  1.0e-4*ran_gauss(2.5)
+change ele sextupole::* b2  1.0e-4*ran_gauss(2.5)
+change ele sextupole::* b3  1.0e-4*ran_gauss(2.5)
+change ele sextupole::* b4  1.0e-4*ran_gauss(2.5)
+change ele sextupole::* b5  1.0e-4*ran_gauss(2.5)
+change ele sextupole::* b6  1.0e-4*ran_gauss(2.5)
+change ele sextupole::* b7  1.0e-4*ran_gauss(2.5)
+change ele sextupole::* b8  1.0e-4*ran_gauss(2.5)
+change ele sextupole::* b9  1.0e-4*ran_gauss(2.5)
+change ele sextupole::* b10 1.0e-4*ran_gauss(2.5)
+
+!---SKEW---!
+
+! SYSTEMATIC !
+
+set ele sextupole::*##1 a0  = 0.0e-4*ran_gauss(2.5)		! Give the first 'sf' element random skew errors (NOTE: these are all zero--why?)
+set ele sextupole::*##1 a1  = 0.0e-4*ran_gauss(2.5)
+set ele sextupole::*##1 a2  = 0.0e-4*ran_gauss(2.5)
+set ele sextupole::*##1 a3  = 0.0e-4*ran_gauss(2.5)
+set ele sextupole::*##1 a4  = 0.0e-4*ran_gauss(2.5)
+set ele sextupole::*##1 a5  = 0.0e-4*ran_gauss(2.5)
+set ele sextupole::*##1 a6  = 0.0e-4*ran_gauss(2.5)
+set ele sextupole::*##1 a7  = 0.0e-4*ran_gauss(2.5)
+set ele sextupole::*##1 a8  = 0.0e-4*ran_gauss(2.5)
+set ele sextupole::*##1 a9  = 0.0e-4*ran_gauss(2.5)
+set ele sextupole::*##1 a10 = 0.0e-4*ran_gauss(2.5)
+
+set ele sextupole::* a0  = ele::sextupole::*##1[a0]		! Set all sextupole elements' skew errors equal to the first 'sf' element's skew errors
+set ele sextupole::* a1  = ele::sextupole::*##1[a1]
+set ele sextupole::* a2  = ele::sextupole::*##1[a2]
+set ele sextupole::* a3  = ele::sextupole::*##1[a3]
+set ele sextupole::* a4  = ele::sextupole::*##1[a4]
+set ele sextupole::* a5  = ele::sextupole::*##1[a5]
+set ele sextupole::* a6  = ele::sextupole::*##1[a6]
+set ele sextupole::* a7  = ele::sextupole::*##1[a7]
+set ele sextupole::* a8  = ele::sextupole::*##1[a8]
+set ele sextupole::* a9  = ele::sextupole::*##1[a9]
+set ele sextupole::* a10 = ele::sextupole::*##1[a10]
+
+! RANDOM !
+
+change ele sextupole::* a0  1.0e-4*ran_gauss(2.5)		! Add additional skew errors (all orders) to each sextupole element individually
+change ele sextupole::* a1  1.0e-4*ran_gauss(2.5)
+change ele sextupole::* a2  1.0e-4*ran_gauss(2.5)
+change ele sextupole::* a3  1.0e-4*ran_gauss(2.5)
+change ele sextupole::* a4  1.0e-4*ran_gauss(2.5)
+change ele sextupole::* a5  1.0e-4*ran_gauss(2.5)
+change ele sextupole::* a6  1.0e-4*ran_gauss(2.5)
+change ele sextupole::* a7  1.0e-4*ran_gauss(2.5)
+change ele sextupole::* a8  1.0e-4*ran_gauss(2.5)
+change ele sextupole::* a9  1.0e-4*ran_gauss(2.5)
+change ele sextupole::* a10 1.0e-4*ran_gauss(2.5)
+
+!-----CORRECTORS-----!
+
+!---MULTIPOLE---!
+
+! SYSTEMATIC !
+
+set ele cor##1 b0  = 0.0e-2*ran_gauss(2.5)		! Give the first 'cor' element random multipole errors (two orders of magnitude larger!)
+set ele cor##1 b1  = 0.0e-2*ran_gauss(2.5)
+set ele cor##1 b2  = 1.0e-2*ran_gauss(2.5)
+set ele cor##1 b3  = 0.0e-2*ran_gauss(2.5)
+set ele cor##1 b4  = 1.0e-2*ran_gauss(2.5)
+set ele cor##1 b5  = 0.0e-2*ran_gauss(2.5)
+set ele cor##1 b6  = 1.0e-2*ran_gauss(2.5)
+set ele cor##1 b7  = 0.0e-2*ran_gauss(2.5)
+set ele cor##1 b8  = 1.0e-2*ran_gauss(2.5)
+set ele cor##1 b9  = 0.0e-2*ran_gauss(2.5)
+set ele cor##1 b10 = 1.0e-2*ran_gauss(2.5)
+
+set ele cor* b0  = ele::cor##1[b0]				! Set all corrector elements' multipole errors equal to the first 'cor' element's multipole errors
+set ele cor* b1  = ele::cor##1[b1]
+set ele cor* b2  = ele::cor##1[b2]
+set ele cor* b3  = ele::cor##1[b3]
+set ele cor* b4  = ele::cor##1[b4]
+set ele cor* b5  = ele::cor##1[b5]
+set ele cor* b6  = ele::cor##1[b6]
+set ele cor* b7  = ele::cor##1[b7]
+set ele cor* b8  = ele::cor##1[b8]
+set ele cor* b9  = ele::cor##1[b9]
+set ele cor* b10 = ele::cor##1[b10]
+
+! RANDOM !
+
+change ele cor* b0  0.0e-2*ran_gauss(2.5)		! Add additional multipole errors (all orders) to each corrector element individually
+change ele cor* b1  1.0e-2*ran_gauss(2.5)
+change ele cor* b2  1.0e-2*ran_gauss(2.5)
+change ele cor* b3  1.0e-2*ran_gauss(2.5)
+change ele cor* b4  1.0e-2*ran_gauss(2.5)
+change ele cor* b5  1.0e-2*ran_gauss(2.5)
+change ele cor* b6  1.0e-2*ran_gauss(2.5)
+change ele cor* b7  1.0e-2*ran_gauss(2.5)
+change ele cor* b8  1.0e-2*ran_gauss(2.5)
+change ele cor* b9  1.0e-2*ran_gauss(2.5)
+change ele cor* b10 1.0e-2*ran_gauss(2.5)
+
+!---SKEW---!
+
+! SYSTEMATIC !
+
+set ele cor##1 a0  = 0.0e-2*ran_gauss(2.5)		! Give the first 'cor' element random skew errors (NOTE: these are all zero--why?)
+set ele cor##1 a1  = 0.0e-2*ran_gauss(2.5)
+set ele cor##1 a2  = 0.0e-2*ran_gauss(2.5)
+set ele cor##1 a3  = 0.0e-2*ran_gauss(2.5)
+set ele cor##1 a4  = 0.0e-2*ran_gauss(2.5)
+set ele cor##1 a5  = 0.0e-2*ran_gauss(2.5)
+set ele cor##1 a6  = 0.0e-2*ran_gauss(2.5)
+set ele cor##1 a7  = 0.0e-2*ran_gauss(2.5)
+set ele cor##1 a8  = 0.0e-2*ran_gauss(2.5)
+set ele cor##1 a9  = 0.0e-2*ran_gauss(2.5)
+set ele cor##1 a10 = 0.0e-2*ran_gauss(2.5)
+
+set ele cor* a0  = ele::cor##1[a0]				! Set all corrector elements' skew errors equal to the first 'cor' element's skew errors
+set ele cor* a1  = ele::cor##1[a1]
+set ele cor* a2  = ele::cor##1[a2]
+set ele cor* a3  = ele::cor##1[a3]
+set ele cor* a4  = ele::cor##1[a4]
+set ele cor* a5  = ele::cor##1[a5]
+set ele cor* a6  = ele::cor##1[a6]
+set ele cor* a7  = ele::cor##1[a7]
+set ele cor* a8  = ele::cor##1[a8]
+set ele cor* a9  = ele::cor##1[a9]
+set ele cor* a10 = ele::cor##1[a10]
+
+! RANDOM !
+
+change ele cor* a0  0.0e-2*ran_gauss(2.5)		! Add additional skew errors (all orders) to each corrector element individually
+change ele cor* a1  1.0e-2*ran_gauss(2.5)
+change ele cor* a2  1.0e-2*ran_gauss(2.5)
+change ele cor* a3  1.0e-2*ran_gauss(2.5)
+change ele cor* a4  1.0e-2*ran_gauss(2.5)
+change ele cor* a5  1.0e-2*ran_gauss(2.5)
+change ele cor* a6  1.0e-2*ran_gauss(2.5)
+change ele cor* a7  1.0e-2*ran_gauss(2.5)
+change ele cor* a8  1.0e-2*ran_gauss(2.5)
+change ele cor* a9  1.0e-2*ran_gauss(2.5)
+change ele cor* a10 1.0e-2*ran_gauss(2.5)
+
+!-------------------------------------------------!
+
+! Resume lattice calculations
+set calc on
+
+!-------------------------------------------------!

@@ -1,0 +1,180 @@
+&tao_params
+  global%plot_on = t
+  global%n_opti_cycles = 20
+  global%n_opti_loops = 1
+  global%srdt_use_cache = True
+  global%srdt_gen_n_slices = 1
+  global%srdt_sxt_n_slices = 1
+  bmad_com%taylor_order = 5
+/
+
+
+&tao_d2_data
+  d2_data%name = "orbit"
+  universe = '1'
+  n_d1_data = 3
+/
+
+&tao_d1_data
+  ix_d1_data = 1
+  d1_data%name = "x"
+  default_weight = 1
+  default_data_type = 'orbit.x'
+  default_merit_type     = 'target'
+  default_meas           = 0.
+  
+  ix_min_data = 1
+  ix_max_data = 1000
+
+  search_for_lat_eles = "quadrupole::*"
+/
+
+&tao_d1_data
+  ix_d1_data = 2
+  d1_data%name = "y"
+  default_weight = 1
+  default_data_type = 'orbit.y'
+  default_merit_type     = 'target'
+  default_meas           = 0.
+  
+  ix_min_data = 1
+  ix_max_data = 1000
+
+  search_for_lat_eles = "quadrupole::*"
+/
+
+&tao_d1_data
+  ix_d1_data = 3
+  d1_data%name = "match"
+  ix_min_data = 1
+  ix_max_data = 4
+
+  datum(1) = 'expression: lat::orbit.x[END] - lat::orbit.x[BEGINNING]' '' '' '' 'target' 0. 10000
+  datum(2) = 'expression: lat::orbit.px[END] - lat::orbit.px[BEGINNING]' '' '' '' 'target' 0. 10000
+  datum(3) = 'expression: lat::orbit.y[END] - lat::orbit.y[BEGINNING]' '' '' '' 'target' 0. 10000
+  datum(4) = 'expression: lat::orbit.py[END] - lat::orbit.py[BEGINNING]' '' '' '' 'target' 0. 10000
+/
+
+&tao_d2_data
+  d2_data%name = "tunes"
+  universe = '1'
+  n_d1_data = 1
+/
+
+&tao_d1_data
+  ix_d1_data = 1
+  d1_data%name = ""
+  default_weight = 1
+  ix_min_data = 1
+  ix_max_data = 2
+
+  datum(1) = 'expression: lat::phase.a[END] - lat::phase.a[BEGINNING]' '' '' '' 'target' 270.99378 10000
+  datum(2) = 'expression: lat::phase.b[END] - lat::phase.b[BEGINNING]' '' '' '' 'target' 353.17785 10000
+/
+
+
+! Summation Driving Term Data
+&tao_d2_data
+  d2_data%name = "chrom"
+  universe = '1'
+  n_d1_data = 1
+/
+
+&tao_d1_data
+  ix_d1_data = 1
+  d1_data%name = ""
+  default_weight = 1
+  ix_min_data = 1
+  ix_max_data = 4
+
+  datum(1:4)%data_type      = 'chrom.a', 'chrom.a', 'chrom.b', 'chrom.b'
+  datum(1:4)%merit_type     = 'min', 'max', 'min', 'max'
+  datum(1:4)%meas           = 1., 1., 1., 1.
+  datum(1:4)%weight         = 100.0, 100.0, 100.0, 100.0
+/
+
+&tao_d2_data
+  d2_data%name = "corr_strengths"
+  universe = '1'
+  n_d1_data = 2
+/
+
+&tao_d1_data
+  ix_d1_data = 1
+  d1_data%name = "hkick"
+  default_weight = 1000000
+  default_data_type = 'element_attrib.hkick'
+  default_merit_type     = 'abs_max'
+  default_meas           = 1.2e-4
+  
+  ix_min_data = 1
+  ix_max_data = 1000
+
+  search_for_lat_eles = "cor*"
+/
+
+&tao_d1_data
+  ix_d1_data = 2
+  d1_data%name = "vkick"
+  default_weight = 1000000
+  default_data_type = 'element_attrib.vkick'
+  default_merit_type     = 'abs_max'
+  default_meas           = 1.2e-4
+  
+  ix_min_data = 1
+  ix_max_data = 1000
+
+  search_for_lat_eles = "cor*"
+/
+
+
+! Good optics
+&tao_d2_data
+  d2_data%name = "good_lattice"
+  universe = '1'
+  n_d1_data = 1
+/
+
+&tao_d1_data
+  ix_d1_data = 1
+  d1_data%name = "global"
+  default_weight = 1
+  ix_min_data = 1
+  ix_max_data = 10
+
+  datum(1:1)%data_type      = 'unstable.lattice'
+  datum(1:1)%merit_type     = 'target'
+  datum(1:1)%meas           = 0.0
+  datum(1:1)%weight       = 1000000
+/
+
+
+
+&tao_var
+        v1_var%name = 'h_kickers'
+        search_for_lat_eles = "-no_grouping cor*"
+        default_step = 1e-6
+        default_attribute = 'hkick'
+/
+
+&tao_var
+        v1_var%name = 'v_kickers'
+        search_for_lat_eles = "-no_grouping cor*"
+        default_step = 1e-6
+        default_attribute = 'vkick'
+/
+
+&tao_var
+        v1_var%name = 'quadrupoles'
+        var(1:2)%ele_name = "qf", "qd"
+        default_step = 1e-6
+        default_attribute = 'k1'
+/
+
+&tao_var
+        v1_var%name = 'sextupoles'
+        var(1:2)%ele_name = "sf", "sd"
+        default_step = 1e-6
+        default_attribute = 'k2'
+/
+
