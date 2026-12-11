@@ -82,6 +82,10 @@ if __name__ == "__main__":
     num_decimals = 6 # Hardcoded
     tune_x_list = [round(tune_x_min + (tune_x_max - tune_x_min) / tune_x_num * (i + 0.5), num_decimals) for i in range(tune_x_num)]
     tune_y_list = [round(tune_y_min + (tune_y_max - tune_y_min) / tune_y_num * (i + 0.5), num_decimals) for i in range(tune_y_num)]
+    last_scan_idx = 0
+    
+    # Option to complete a partially finished file
+    do_completion = False
     
     # Create Outfile
     if write:
@@ -89,41 +93,83 @@ if __name__ == "__main__":
         # Check if file already exists
         if os.path.isfile(outfile):
             
-            # Option to complete a partially finished file
-            complete = False
-            
-            overwrite = input(f"Outfile {outfile} already exists. Overwrite/Complete/New? (o/c/n) ")
+            overwrite = input(f"Outfile {outfile} already exists. Overwrite/Complete/Exit? (o/c/e) ")
             print()
 
             if overwrite == "o":
                 pass
             
             elif overwrite == "c":
-                complete = True
+                do_completion = True
                 
-                # Determine progress from (already extant) outfile
+                # Double check the default lattice is correct                
+                correct_lat = input(f"Correct Lattice? {lat_file_} (y/n) ")
+                print()
+                
+                if correct_lat != "y":
+                    exit()
+                    
+                # Double check the user wants the tunes / delta_pz / n_points present in the outfile
                 with open(outfile, 'r') as csv_file:
                     file = csv.reader(csv_file)
                     
-                    # HOW TO DETERMINE WHICH TUNES/ETC TO USE:
+                    outfile_x_tunes = []
+                    outfile_y_tunes = []
+                    outfile_delta_pz = []
+                    outfile_n_points = 0
+                    outfile_last_row = ''
                     
-                    # TWO OPTIONS
-                    
-                    # EITHER THE (ALREADY EXTANT) OUTFILE
-                    
-                    # DEFAULT_PARAMS
-                
-            
-            elif overwrite == "n":
-                tag = input("Provide new output tag: ")
-                outfile = f"{params['output']['dir']}/{params['lattice']['base']}_{tag}{params['output']['ext']}"
+                    for row in file:
+                        
+                        if row[0] == "_X_TUNES":
+                            outfile_x_tunes = [float(el) for el in row[1:]]
+                        
+                        elif row[0] == "_Y_TUNES":
+                            outfile_y_tunes = [float(el) for el in row[1:]]
+                            
+                        elif row[0] == "DELTA_PZ":
+                            outfile_delta_pz = [float(el) for el in row[1:]]
+                            
+                        elif row[0] == "N_POINTS":
+                            outfile_n_points = int(row[1])
+                            
+                        else:
+                            outfile_last_row = row[0] # Dumb way to get the last row
+
+                # Parse last row to determine which tunes to start at
+                last_x_idx, last_y_idx = [int(idx) - 1 for idx in outfile_last_row.split('.')[1:3]]
+                last_scan_idx = last_x_idx * len(outfile_y_tunes) + last_y_idx + 1
+                num_scans = len(outfile_x_tunes) * len(outfile_y_tunes)
+
+                # Check the user wants to use the outfile params
+                print("Outfile Params")
+                print(f"  X TUNES:\t{outfile_x_tunes}")
+                print(f"  Y TUNES:\t{outfile_y_tunes}")
+                print(f"  DELTA PZ:\t{outfile_delta_pz}")
+                print(f"  N POINTS:\t{outfile_n_points}")
+                print(f"  LAST SCAN:\t{last_scan_idx}/{num_scans} ({last_x_idx + 1}/{len(outfile_x_tunes)}) ({last_y_idx + 1}/{len(outfile_y_tunes)})")
                 print()
                 
+                correct_params = input("Use Outfile Params? (y/n) ")
+                print()
+                
+                if correct_params != "y":
+                    exit()
+                
+                # Set scan parameters from outfile
+                tune_x_list = outfile_x_tunes
+                tune_y_list = outfile_y_tunes
+                delta_pz = outfile_delta_pz
+                n_points = outfile_n_points
+                
+                # Write one empty row to outfile?
+
+                
             else:
-                print("Unknown option '{overwrite}'. Exiting")
                 exit()
 
-        if not complete:
+        # Create a new outfile if not do_completion
+        if not do_completion:
             with open(outfile, 'w', newline='') as csv_file:
                 csv_writer = csv.writer(csv_file)
                 csv_writer.writerow(["_X_TUNES"] + [f" {tune_x:.{num_decimals}f}" for tune_x in tune_x_list])
@@ -131,6 +177,13 @@ if __name__ == "__main__":
                 csv_writer.writerow(["DELTA_PZ"] + [f" {pz:.3f}" for pz in delta_pz])
                 csv_writer.writerow(["N_POINTS"] + [f" {n_points}"])
                 csv_writer.writerow(["X/Y.(Qx_i).(Qy_j).(DELTA_m).(N_n)"])
+        
+        # Append a trailing new line character if do_completion
+        else:
+            with open(outfile, 'rb+') as file:
+                file.seek(-1, os.SEEK_END)
+                if file.read(1) != b'\n':
+                    file.write(b'\n')
             
     if verbose and write:
         print(f"Outfile:\t{outfile}")
@@ -141,13 +194,19 @@ if __name__ == "__main__":
         print()
 
         
-    # Program Loop #
+    # Tune Scan Loop #
     
     for tune_x_idx, tune_x in enumerate(tune_x_list):
         for tune_y_idx, tune_y in enumerate(tune_y_list):
 
+            scan_idx = tune_x_idx * tune_y_num + tune_y_idx + 1 # 1 indexed
+
+            # For completing a partial file
+            if do_completion and scan_idx <= last_scan_idx:
+                continue
+
             if verbose:
-                print(f"Starting Calc\t{tune_x_idx * tune_y_num + tune_y_idx+1}/{tune_x_num * tune_y_num}")
+                print(f"Starting Calc\t{scan_idx}/{tune_x_num * tune_y_num}")
                 print()
                 print("Initializing Tao")
                 print(f"  Tune X:\t{tune_x:.{num_decimals}f} ({tune_x_idx+1}/{tune_x_num})")
