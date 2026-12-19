@@ -11,6 +11,18 @@
 	bmad_com%taylor_order = 5
 /
 
+&tao_dynamic_aperture
+	ix_universe = 1
+	pz = 0.00, 0.005, 0.01
+	da_param%n_angle = 5
+	da_param%min_angle = 0
+	da_param%max_angle = 3.141592653589793
+	da_param%abs_accuracy = 1e-4
+	a_emit = 150.0e-9
+	b_emit = 10.0e-9
+	ellipse_scale = 1
+/
+
 !-------------DATA-------------!
 
 ! Note the format for datum initialization:
