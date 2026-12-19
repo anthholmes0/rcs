@@ -1,6 +1,6 @@
 
 &tao_plot_page
-  plot_page%size = 800, 600
+  plot_page%size = 500, 400
   place(1) = 'r11', 'da'
 /
 

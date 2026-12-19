@@ -49,12 +49,19 @@ if __name__ == "__main__":
     n_points = params["da"]["n_points"]
     
     # Flags
+    sdcc_mode = params["flags"]["sdcc_mode"]
     verbose = params["flags"]["verbose"]
     noplot_ = not params["flags"]["plot"]
     pause = params["flags"]["pause"]
     write = params["flags"]["write"]
+
+    # Suppresses input requests and sets other flags appropriately (if verbose, standard output goes to the .out file listed in the .sub file)
+    if sdcc_mode:
+        noplot_ = True
+        pause = False
+        write = True
     
-    # CL Arguments ???
+    # CL Arguments ??? -- these might be needed for SDCC mode
     
     # Main #
     
@@ -90,8 +97,8 @@ if __name__ == "__main__":
     # Create Outfile
     if write:
 
-        # Check if file already exists
-        if os.path.isfile(outfile):
+        # Check if file already exists (skipped for SDCC mode, existing files will always be overwritten)
+        if os.path.isfile(outfile) and not sdcc_mode:
             
             overwrite = input(f"Outfile {outfile} already exists. Overwrite/Complete/Exit? (o/c/e) ")
             print()
@@ -168,7 +175,7 @@ if __name__ == "__main__":
             else:
                 exit()
 
-        # Create a new outfile if not do_completion
+        # Create a new outfile if not do_completion (always done in SDCC mode)
         if not do_completion:
             with open(outfile, 'w', newline='') as csv_file:
                 csv_writer = csv.writer(csv_file)
@@ -226,17 +233,21 @@ if __name__ == "__main__":
             tao.cmd(f"set dynamic_aperture n_angle = {n_points}")
             tao.cmd(f"set dynamic_aperture max_angle = {np.pi}")
 
-            # Set Desired Tunes/Chroms
-            tao.cmd(f"set dat tunes[1]|meas = {2.0 * np.pi * tune_x}")
-            tao.cmd(f"set dat tunes[2]|meas = {2.0 * np.pi * tune_y}")
+            # Set Target Chroms
+            #tao.cmd(f"set dat tunes[1]|meas = {2.0 * np.pi * tune_x}")
+            #tao.cmd(f"set dat tunes[2]|meas = {2.0 * np.pi * tune_y}")
             tao.cmd(f"set dat chrom[1]|meas = {chrom_x}")
             tao.cmd(f"set dat chrom[2]|meas = {chrom_y}")
 
-            # Optimize Tunes/Chroms Simultaneously
+            # Set Desired Tunes/Chroms
             try:
                 if verbose:
-                    print("Optimizing")
-                
+                    print("Setting Tunes/Chroms")
+
+                # Use set tune command to quickly adjust tunes
+                tao.cmd(f"set tune {tune_x} {tune_y}") 
+
+                # Use lm optimizer to correct chroms
                 tao.cmd("run")
 
                 # Check Optimized Params

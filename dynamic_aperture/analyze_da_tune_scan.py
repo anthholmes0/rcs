@@ -174,6 +174,8 @@ if __name__ == "__main__":
             print("Infile Parameters")
             print(f"  X Tunes:\t{', '.join(x_tunes)}")
             print(f"  Y Tunes:\t{', '.join(y_tunes)}")
+            #print(f"  X Tunes:\t{x_tunes[0]} -> {x_tunes[-1]}, {len(x_tunes)}")
+            #print(f"  Y Tunes:\t{y_tunes[0]} -> {y_tunes[-1]}, {len(y_tunes)}")
             print(f"  Deltas:\t{', '.join(delta_pz)}")
             print(f"  Points:\t{n_points}")
             print()

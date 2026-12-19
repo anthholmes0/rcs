@@ -113,7 +113,7 @@ if __name__ == "__main__":
     y_tune_max = np.max([float(y_tune) for y_tune in y_tunes])
 
     tune_dx = float(x_tunes[1]) - float(x_tunes[0])
-    tune_dy = float(y_tunes[1]) - float(y_tunes[0])
+    tune_dy = float(y_tunes[0]) - float(y_tunes[1]) #bc y tunes have been reversed
 
     extents = [x_tune_min - tune_dx/2, x_tune_max + tune_dx/2, y_tune_min - tune_dy/2, y_tune_max + tune_dy/2]
 
@@ -143,9 +143,9 @@ if __name__ == "__main__":
 
         axs[idx].set_title(fr"$\delta$ = {float(delta_pz[idx]):.1%}")
         axs[idx].set_xlabel(r"Fractional $Q_x$")
-        axs[idx].set_ylabel(r"Fractional $Q_y$")
+        #axs[idx].set_ylabel(r"Fractional $Q_y$")
 
-    #axs[0].set_ylabel(r"Fractional $Q_y$")
+    axs[0].set_ylabel(r"Fractional $Q_y$")
 
     image = axs[-1].get_images()[0]
     fig.colorbar(image, ax=axs, location='left', fraction=0.1, label=r"Dynamic Aperture Area [mm$^2$]", pad=0.01)
