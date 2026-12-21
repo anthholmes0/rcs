@@ -1,0 +1,23 @@
+# da_tune_scan.py #
+# submit from rcs directory
+
+shell			= dynamic_aperture/da_tune_scan.sh
+# executable		= dynamic_aperture/da_tune_scan.py
+# arguments		= none?
+
+environment		= CONDA_PREFIX
+transfer_input_files	= /direct/eic+u/aholmes/.conda/envs/bmad-env/bin, dynamic_aperture/default_params.json, dynamic_aperture/tao_dynamic_aperture.init, lattice_files/RCS9GeV40CellV1.bmad
+should_transfer_files	= IF_NEEDED
+when_to_transfer_output = ON_EXIT
+preserve_relative_paths = True
+
+request_cpus 		= 1
+request_memory		= 512M
+request_disk		= 1G
+
+log			= test.log
+output			= test.out
+error			= test.err
+
+queue 1
+
