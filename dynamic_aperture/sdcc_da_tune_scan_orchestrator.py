@@ -52,7 +52,12 @@ if __name__ == "__main__":
         with open(f"temp/da_scan_{i+1}/submit.sub", "w") as file:
             file.write(data)
         
+        # Submit jobs to the cluster
+        subprocess.run(
+            ["condor_submit", f"temp/da_scan_{i+1}/submit.sub"]
+        )
         
+        # Wait until the jobs are done lol
         
         
     # Delete temp folder (comment out for debugging/testing)
