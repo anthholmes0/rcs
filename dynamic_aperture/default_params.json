@@ -6,11 +6,12 @@
     },
 	
     "lattice": {
-		"dir": "orbit_correction/corrected_lattices",
-		"base": "RCS9GeV40CellV1_OO_HV_All_1003",
-		"-dir": "lattice_files",
-		"-base": "RCS9GeV40CellV1",
-		"ext": ".bmad"
+		"-dir": "orbit_correction/corrected_lattices",
+		"-base": "RCS9GeV40CellV1_OO_HV_All_1003",
+		"dir": "lattice_files",
+		"base": "RCS9GeV40CellV1",
+		"ext": ".bmad",
+		"NOTE": "The lattice file in submit_da_tune_scan.sub must be manually updated to reflect the default lattice file"
     },
 	
     "beam": {
@@ -22,7 +23,7 @@
 	
     "output": {
 		"dir": "dynamic_aperture/da_data",
-		"tag": "NEW_OPT_TEST",
+		"tag": "TEST",
 		"ext": ".csv"
     },
 
@@ -43,12 +44,12 @@
 	"x": {
 	    "min": 28.200,
 	    "max": 28.500,
-	    "num": 2
+	    "num": 4
 	},
 	"y": {
 	    "min": 28.100,
 	    "max": 28.400,
-	    "num": 2
+	    "num": 4
 	}
     },
 	
