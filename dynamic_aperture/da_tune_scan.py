@@ -2,7 +2,7 @@ import os
 import csv
 import json
 import sys
-import psutil
+#import psutil
 import numpy as np
 from pytao import SubprocessTao
 
@@ -16,11 +16,18 @@ from pytao import SubprocessTao
 # When run
 if __name__ == "__main__":
 
-    # [DEBUG] #
-    process = psutil.Process(os.getpid())
+    param_file = "dynamic_aperture/default_params.json"
+
+    # CL Arguments
+    for idx, argv in enumerate(sys.argv):
+        
+        if argv == "-p":
+            param_file = sys.argv[idx + 1]
+            
+        # Others ???
     
     # Load Default Parameters
-    with open("dynamic_aperture/default_params.json") as infile:
+    with open(param_file) as infile:
         params = json.load(infile)
         
     init_file_ = params["tao"]["init"]
@@ -39,8 +46,8 @@ if __name__ == "__main__":
     chrom_x = params["chroms"]["x"]
     chrom_y = params["chroms"]["y"]
 
-    delta_tune_x_threshold = (tune_x_max - tune_x_min) / tune_x_num / 2
-    delta_tune_y_threshold = (tune_y_max - tune_y_min) / tune_y_num / 2
+    delta_tune_x_threshold = (tune_x_max - tune_x_min) / tune_x_num / 2 if tune_x_num != 1 else 0.001
+    delta_tune_y_threshold = (tune_y_max - tune_y_min) / tune_y_num / 2 if tune_y_num != 1 else 0.001
     delta_chrom_threshold = 0.5  # Skips the DA calc if the optimized tunes/chroms differ from the desired values by more than the threshold
 
     delta_pz = params["da"]["delta_pz"]
@@ -72,6 +79,10 @@ if __name__ == "__main__":
         print("#     DYNAMIC APERTURE TUNE SCAN     #")
         print("#                                    #")
         print("#------------------------------------#")
+        print()
+
+    if verbose:
+        print(f"Param File:\t {param_file}")
         print()
 
     if verbose:
@@ -254,8 +265,8 @@ if __name__ == "__main__":
                 tune_x_meas = tao.lat_list('END', 'ele.a.phi')[0] / (2.0 * np.pi)
                 tune_y_meas = tao.lat_list('END', 'ele.b.phi')[0] / (2.0 * np.pi)
 
-                delta_tune_x = tune_x - tune_x_meas
-                delta_tune_y = tune_y - tune_y_meas
+                delta_tune_x = tune_x_meas - tune_x
+                delta_tune_y = tune_y_meas - tune_y
                 
                 _, chrom_x_str, chrom_y_str = tao.cmd('pipe data_parameter chrom model_value')[0].split(';')
                 chrom_x_meas = float(chrom_x_str)
@@ -293,10 +304,10 @@ if __name__ == "__main__":
                 # Close Tao to Free Memory
                 tao.close_subprocess()
 
-                if verbose:
-                    mem_mb = process.memory_info().rss / (1024 ** 2)
-                    print(f"Post Loop RAM:\t{mem_mb:.2f} MB")
-                    print()
+                #if verbose:
+                #    mem_mb = process.memory_info().rss / (1024 ** 2)
+                #    print(f"Post Loop RAM:\t{mem_mb:.2f} MB")
+                #    print()
 
                 if pause:
                     _ = input("Paused, Any key to continue")
@@ -353,11 +364,11 @@ if __name__ == "__main__":
             # Close Tao to Free Memory
             tao.close_subprocess()
 
-            if verbose:
-                print()
-                mem_mb = process.memory_info().rss / (1024 ** 2)
-                print(f"Post Loop RAM:\t{mem_mb:.2f} MB")
-                print()
+            #if verbose:
+            #    print()
+            #    mem_mb = process.memory_info().rss / (1024 ** 2)
+            #    print(f"Post Loop RAM:\t{mem_mb:.2f} MB")
+            #    print()
 
             if pause:
                 _ = input("Paused, Any key to continue")
