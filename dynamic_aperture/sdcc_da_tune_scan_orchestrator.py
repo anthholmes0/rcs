@@ -45,9 +45,14 @@ if __name__ == "__main__":
         with open("dynamic_aperture/submit_da_tune_scan.sub", "r") as file:
             data = file.read()
             data = data.replace("dynamic_aperture/default_params.json", f"temp/da_scan_{i+1}/params.json")
+            data = data.replace("job.log", f"temp/da_scan_{i+1}/job.log")
+            data = data.replace("job.out", f"temp/da_scan_{i+1}/job.out")
+            data = data.replace("job.err", f"temp/da_scan_{i+1}/job.err")
         
         with open(f"temp/da_scan_{i+1}/submit.sub", "w") as file:
             file.write(data)
+        
+        
         
         
     # Delete temp folder (comment out for debugging/testing)

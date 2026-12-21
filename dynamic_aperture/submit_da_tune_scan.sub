@@ -13,9 +13,9 @@ request_cpus 			= 1
 request_memory			= 512M
 request_disk			= 1G
 
-log						= test.log
-output					= test.out
-error					= test.err
+log						= job.log
+output					= job.out
+error					= job.err
 
 queue 1
 
