@@ -1,8 +1,18 @@
 import subprocess
 import json
-from fileinput import FileInput
+import htcondor2 as htcondor
+import classad2 as classad
 
-# Execute from rcs directory #
+#-----------------------#
+#     DA TUNE SCAN      #
+#   SDCC ORCHESTRATOR   #
+#-----------------------#
+
+'''
+
+Execute from rcs directory
+
+'''
 
 if __name__ == "__main__":
     
@@ -11,6 +21,11 @@ if __name__ == "__main__":
     
     # Ensure sdcc_mode is true in default params
     assert(params["flags"]["sdcc_mode"] == True)
+
+    # Files
+    init_file = params["tao"]["init"]
+    lat_file = params["lattice"]["dir"] + "/" + params["lattice"]["base"] + params["lattice"]["ext"]
+    
   
     # X Tunes
     tune_x_min = params["tunes"]["x"]["min"]
@@ -25,39 +40,47 @@ if __name__ == "__main__":
         ["mkdir", "temp"]
     )
     
-    # Loop over each x tune and do the thing
+    # Create sub directories and populate them with unique param files
     for i in range(tune_x_num):
         
         # Create unique directory inside temp
-        subprocess.run(["mkdir", f"temp/da_scan_{i+1}"])
+        subprocess.run(["mkdir", f"temp/da_scan_{i}"])
         
         # Create unique param file
-        params["output"]["dir"] = f"temp/da_scan_{i+1}"
-        params["output"]["tag"] = ""
+        job_params = f"temp/da_scan_{i}/params.json"
+        
+        params["output"]["dir"] = f"temp/da_scan_{i}"
+        params["output"]["tag"] = f"{i}"
         params["tunes"]["x"]["min"] = tune_x_list[i]
         params["tunes"]["x"]["max"] = tune_x_list[i]
         params["tunes"]["x"]["num"] = 1
         
-        with open(f"temp/da_scan_{i+1}/params.json", "w") as file:
+        with open(job_params, "w") as file:
             json.dump(params, file, indent=4)
+
+            
+    # Use htcondor python bindings to create submit object
+    job = htcondor.Submit({
+        "executable":                   "dynamic_aperture/sdcc_da_tune_scan.sh",
+        "arguments":                    "-p temp/da_scan_$(ProcID)/params.json",
+        "transfer_input_files":        f"dynamic_aperture/da_tune_scan.py, temp/da_scan_$(ProcID)/params.json, {init_file}, {lat_file}",
+        "should_transfer_files":        "IF_NEEDED",
+        "when_to_transfer_output":      "ON_EXIT",
+        "preserve_relative_paths":      "True",
+        "request_cpus":                 "1",
+        "request_memory":               "1GB",
+        "request_disk":                 "512MB",
+        "log":                          "temp/da_scan_$(ProcID)/job.log",
+        "output":                       "temp/da_scan_$(ProcID)/job.out",
+        "error":                        "temp/da_scan_$(ProcID)/job.err"
+    })
+
+    # Submit job
+    schedd = htcondor.Schedd()
+    submit_result = schedd.submit(job, count=tune_x_num)
+    print(f"jobs running on cluster {submit_result.cluster()}")
         
-        # Create unique submit file
-        with open("dynamic_aperture/submit_da_tune_scan.sub", "r") as file:
-            data = file.read()
-            data = data.replace("dynamic_aperture/default_params.json", f"temp/da_scan_{i+1}/params.json")
-            data = data.replace("job.log", f"temp/da_scan_{i+1}/job.log")
-            data = data.replace("job.out", f"temp/da_scan_{i+1}/job.out")
-            data = data.replace("job.err", f"temp/da_scan_{i+1}/job.err")
-        
-        with open(f"temp/da_scan_{i+1}/submit.sub", "w") as file:
-            file.write(data)
-        
-        # Submit jobs to the cluster
-        subprocess.run(
-            ["condor_submit", f"temp/da_scan_{i+1}/submit.sub"]
-        )
-        
-        # Wait until the jobs are done lol
+    # Wait until the jobs are done lol
         
         
     # Delete temp folder (comment out for debugging/testing)
