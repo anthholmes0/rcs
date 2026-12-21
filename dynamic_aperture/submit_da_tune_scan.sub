@@ -5,8 +5,8 @@ shell			= dynamic_aperture/da_tune_scan.sh
 # executable		= dynamic_aperture/da_tune_scan.py
 # arguments		= none?
 
-environment		= CONDA_PREFIX
-transfer_input_files	= /direct/eic+u/aholmes/.conda/envs/bmad-env/bin, dynamic_aperture/default_params.json, dynamic_aperture/tao_dynamic_aperture.init, lattice_files/RCS9GeV40CellV1.bmad
+transfer_input_files	= dynamic_aperture/da_tune_scan.py, dynamic_aperture/default_params.json, dynamic_aperture/tao_dynamic_aperture.init, lattice_files/RCS9GeV40CellV1.bmad
+# /direct/eic+u/aholmes/.conda/envs/bmad-env/bin
 should_transfer_files	= IF_NEEDED
 when_to_transfer_output = ON_EXIT
 preserve_relative_paths = True
