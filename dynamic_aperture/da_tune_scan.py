@@ -16,26 +16,38 @@ from pytao import SubprocessTao
 # When run
 if __name__ == "__main__":
 
+    # CL Inputs
+    # Used by sdcc_da_tune_scan_orchestrator.py
+    # 
+    # -p <param_file>
+    # --sdcc <x_tune_idx_offset>
+    
     param_file = "dynamic_aperture/default_params.json"
+    sdcc_mode = False
+    tune_x_idx_offset = 0
 
-    # CL Arguments
     for idx, argv in enumerate(sys.argv):
         
         if argv == "-p":
             param_file = sys.argv[idx + 1]
             
-        # Others ???
+        if argv == "--sdcc":
+            sdcc_mode = True
+            tune_x_idx_offset = int(sys.argv[idx + 1])
     
-    # Load Default Parameters
+    # Load Parameters
     with open(param_file) as infile:
         params = json.load(infile)
-        
-    init_file_ = params["tao"]["init"]
-    lat_file_ = f"{params['lattice']['dir']}/{params['lattice']['base']}{params['lattice']['ext']}"
-    plot_file_ = params["tao"]["plot"]
     
+    # Tao
+    init_file = params["tao"]["init"]
+    lat_file = f"{params['lattice']['dir']}/{params['lattice']['base']}{params['lattice']['ext']}"
+    plot_file = params["tao"]["plot"]
+
+    # Output
     outfile = f"{params['output']['dir']}/{params['lattice']['base']}_{params['output']['tag']}{params['output']['ext']}"
-    
+
+    # Tunes
     tune_x_min = params["tunes"]["x"]["min"]
     tune_x_max = params["tunes"]["x"]["max"]
     tune_x_num = params["tunes"]["x"]["num"]
@@ -43,32 +55,31 @@ if __name__ == "__main__":
     tune_y_max = params["tunes"]["y"]["max"]
     tune_y_num = params["tunes"]["y"]["num"]
     
+    # Skips the DA calc if the optimized tunes/chroms differ from the desired values by more than the threshold
+    delta_tune_x_threshold = (tune_x_max - tune_x_min) / tune_x_num / 2 if tune_x_num != 1 else 0.001
+    delta_tune_y_threshold = (tune_y_max - tune_y_min) / tune_y_num / 2 if tune_y_num != 1 else 0.001
+    delta_chrom_threshold = 0.5 # Hardcoded
+    
+    # Chroms
     chrom_x = params["chroms"]["x"]
     chrom_y = params["chroms"]["y"]
 
-    delta_tune_x_threshold = (tune_x_max - tune_x_min) / tune_x_num / 2 if tune_x_num != 1 else 0.001
-    delta_tune_y_threshold = (tune_y_max - tune_y_min) / tune_y_num / 2 if tune_y_num != 1 else 0.001
-    delta_chrom_threshold = 0.5  # Skips the DA calc if the optimized tunes/chroms differ from the desired values by more than the threshold
-
+    # DA Params
     delta_pz = params["da"]["delta_pz"]
-    delta_pz_str = ', '.join([str(pz) for pz in delta_pz])
-    
+    delta_pz_str = ', '.join([str(pz) for pz in delta_pz])    
     n_points = params["da"]["n_points"]
     
     # Flags
-    sdcc_mode = params["flags"]["sdcc_mode"]
     verbose = params["flags"]["verbose"]
-    noplot_ = not params["flags"]["plot"]
+    noplot = not params["flags"]["plot"]
     pause = params["flags"]["pause"]
     write = params["flags"]["write"]
 
     # Suppresses input requests and sets other flags appropriately (if verbose, standard output goes to the .out file listed in the .sub file)
     if sdcc_mode:
-        noplot_ = True
+        noplot = True
         pause = False
         write = True
-    
-    # CL Arguments ??? -- these might be needed for SDCC mode
     
     # Main #
     
@@ -82,14 +93,11 @@ if __name__ == "__main__":
         print()
 
     if verbose:
-        print(f"Param File:\t {param_file}")
-        print()
-
-    if verbose:
         print("Initializing Program")
-        print(f"  Init File:\t{init_file_}")
-        print(f"  Lat. File:\t{lat_file_}")
-        print(f"  Plot File:\t{plot_file_ if not noplot_ else '---'}")
+        print(f"  Param File:\t{param_file}")
+        print(f"  Init File:\t{init_file}")
+        print(f"  Lat. File:\t{lat_file}")
+        print(f"  Plot File:\t{plot_file if not noplot else '---'}")
         print(f"  Tune X:\t{tune_x_min} -> {tune_x_max}, {tune_x_num}")
         print(f"  Tune Y:\t{tune_y_min} -> {tune_y_max}, {tune_y_num}")
         print(f"  Deltas:\t{delta_pz_str}")
@@ -100,10 +108,10 @@ if __name__ == "__main__":
     num_decimals = 6 # Hardcoded
     tune_x_list = [round(tune_x_min + (tune_x_max - tune_x_min) / tune_x_num * (i + 0.5), num_decimals) for i in range(tune_x_num)]
     tune_y_list = [round(tune_y_min + (tune_y_max - tune_y_min) / tune_y_num * (i + 0.5), num_decimals) for i in range(tune_y_num)]
-    last_scan_idx = 0
     
     # Option to complete a partially finished file
     do_completion = False
+    last_scan_idx = 0
     
     # Create Outfile
     if write:
@@ -121,10 +129,12 @@ if __name__ == "__main__":
                 do_completion = True
                 
                 # Double check the default lattice is correct                
-                correct_lat = input(f"Correct Lattice? {lat_file_} (y/n) ")
+                correct_lat = input(f"Correct Lattice? {lat_file} (y/n) ")
                 print()
                 
                 if correct_lat != "y":
+                    print("Correct param file lattice before continuing. Exiting")
+                    print()
                     exit()
                     
                 # Double check the user wants the tunes / delta_pz / n_points present in the outfile
@@ -172,6 +182,8 @@ if __name__ == "__main__":
                 print()
                 
                 if correct_params != "y":
+                    print("Could not complete scan as desired. Exiting")
+                    print()
                     exit()
                 
                 # Set scan parameters from outfile
@@ -179,22 +191,27 @@ if __name__ == "__main__":
                 tune_y_list = outfile_y_tunes
                 delta_pz = outfile_delta_pz
                 n_points = outfile_n_points
-                
-                # Write one empty row to outfile?
 
-                
             else:
+                print("Exiting")
+                print()
                 exit()
 
         # Create a new outfile if not do_completion (always done in SDCC mode)
         if not do_completion:
+            
             with open(outfile, 'w', newline='') as csv_file:
-                csv_writer = csv.writer(csv_file)
-                csv_writer.writerow(["_X_TUNES"] + [f" {tune_x:.{num_decimals}f}" for tune_x in tune_x_list])
-                csv_writer.writerow(["_Y_TUNES"] + [f" {tune_y:.{num_decimals}f}" for tune_y in tune_y_list])
-                csv_writer.writerow(["DELTA_PZ"] + [f" {pz:.3f}" for pz in delta_pz])
-                csv_writer.writerow(["N_POINTS"] + [f" {n_points}"])
-                csv_writer.writerow(["X/Y.(Qx_i).(Qy_j).(DELTA_m).(N_n)"])
+                
+                # Write header (no header in SDCC mode)
+                if not sdcc_mode:
+                    csv_writer = csv.writer(csv_file)
+                    csv_writer.writerow(["_X_TUNES"] + [f" {tune_x:.{num_decimals}f}" for tune_x in tune_x_list])
+                    csv_writer.writerow(["_Y_TUNES"] + [f" {tune_y:.{num_decimals}f}" for tune_y in tune_y_list])
+                    csv_writer.writerow(["DELTA_PZ"] + [f" {pz:.3f}" for pz in delta_pz])
+                    csv_writer.writerow(["N_POINTS"] + [f" {n_points}"])
+                    csv_writer.writerow(["X/Y.(Qx_i).(Qy_j).(DELTA_m).(N_n)"])
+                else:
+                    pass
         
         # Append a trailing new line character if do_completion
         else:
@@ -208,7 +225,7 @@ if __name__ == "__main__":
         print()
 
     if verbose:
-        print("--------------------------")
+        print("#------------------------------------#")
         print()
 
         
@@ -219,7 +236,7 @@ if __name__ == "__main__":
 
             scan_idx = tune_x_idx * tune_y_num + tune_y_idx + 1 # 1 indexed
 
-            # For completing a partial file
+            # Skip completed scans if do_completion
             if do_completion and scan_idx <= last_scan_idx:
                 continue
 
@@ -227,16 +244,16 @@ if __name__ == "__main__":
                 print(f"Starting Calc\t{scan_idx}/{tune_x_num * tune_y_num}")
                 print()
                 print("Initializing Tao")
-                print(f"  Tune X:\t{tune_x:.{num_decimals}f} ({tune_x_idx+1}/{tune_x_num})")
-                print(f"  Tune Y:\t{tune_y:.{num_decimals}f} ({tune_y_idx+1}/{tune_y_num})")
+                #print(f"  Tune X:\t{tune_x:.{num_decimals}f} ({tune_x_idx+1}/{tune_x_num})")
+                #print(f"  Tune Y:\t{tune_y:.{num_decimals}f} ({tune_y_idx+1}/{tune_y_num})")
                 print()
 
             # Create Tao Object
             tao = SubprocessTao(
-                init_file = init_file_,
-                lattice_file = lat_file_,
-                plot_file = plot_file_,
-                noplot = noplot_,
+                init_file = init_file,
+                lattice_file = lat_file,
+                plot_file = plot_file,
+                noplot = noplot,
             )
 
             # Set DA Params
@@ -250,7 +267,7 @@ if __name__ == "__main__":
             tao.cmd(f"set dat chrom[1]|meas = {chrom_x}")
             tao.cmd(f"set dat chrom[2]|meas = {chrom_y}")
 
-            # Set Desired Tunes/Chroms
+            # Adjust Tunes/Chroms
             try:
                 if verbose:
                     print("Setting Tunes/Chroms")
@@ -291,7 +308,8 @@ if __name__ == "__main__":
 
                 if verbose:
                     print("FAILURE")
-                    #print(ex)
+                    print()
+                    print(ex)
                     print()
 
                 # Append 'FAILURE' to Outfile
@@ -314,7 +332,7 @@ if __name__ == "__main__":
                     print()
                 
                 if verbose:
-                    print("----------------------------")
+                    print("#------------------------------------#")
                     print()
                             
                 # Skip Remainder of Loop
@@ -351,15 +369,17 @@ if __name__ == "__main__":
                     print(f"  {delta_pz[pz_idx-1]:.2%}  {n_idx}/{n_points}  {x_val}  {y_val}")
                     
             # Append to Output File
+            # tune_x_idx_offset is used in SDCC mode when the DA scan gets split over multiple jobs
             if write:      
                 with open(outfile, 'a', newline='') as csv_file:
                     csv_writer = csv.writer(csv_file)
                     for pz_idx, data_row in enumerate(da_data):
-                        csv_writer.writerow([f"X/Y.{tune_x_idx+1}.{tune_y_idx+1}.{pz_idx+1}.*"] + data_row)
+                        csv_writer.writerow([f"X/Y.{tune_x_idx++tune_x_idx_offset+1}.{tune_y_idx+1}.{pz_idx+1}.*"] + data_row)
                         
                 if verbose:
                     print()
                     print(f"Appended to Outfile")
+                    print()
 
             # Close Tao to Free Memory
             tao.close_subprocess()
@@ -375,7 +395,7 @@ if __name__ == "__main__":
                 print()
             
             if verbose:
-                print("----------------------------")
+                print("#------------------------------------#")
                 print()
 
     # Exit

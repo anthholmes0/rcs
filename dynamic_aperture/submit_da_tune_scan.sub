@@ -1,6 +1,8 @@
 # da_tune_scan.py #
 # submit from rcs directory
 
+### NO LONGER IN USE ###
+
 executable				= dynamic_aperture/sdcc_da_tune_scan.sh
 arguments 				= "-p dynamic_aperture/default_params.json"
 

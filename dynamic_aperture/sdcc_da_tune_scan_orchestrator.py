@@ -62,7 +62,7 @@ if __name__ == "__main__":
     # Use htcondor python bindings to create submit object
     job = htcondor.Submit({
         "executable":                   "dynamic_aperture/sdcc_da_tune_scan.sh",
-        "arguments":                    "-p temp/da_scan_$(ProcID)/params.json",
+        "arguments":                    "-p temp/da_scan_$(ProcID)/params.json --sdcc $(ProcID)",
         "transfer_input_files":        f"dynamic_aperture/da_tune_scan.py, temp/da_scan_$(ProcID)/params.json, {init_file}, {lat_file}",
         "should_transfer_files":        "IF_NEEDED",
         "when_to_transfer_output":      "ON_EXIT",

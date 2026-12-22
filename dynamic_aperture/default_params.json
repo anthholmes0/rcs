@@ -59,7 +59,6 @@
     },
 	
     "flags": {
-		"sdcc_mode": true,
 		"verbose": true,
 		"plot": false,
 		"pause": false,
