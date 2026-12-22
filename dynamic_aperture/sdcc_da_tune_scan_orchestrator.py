@@ -7,10 +7,7 @@ import sys
 import os
 import csv
 from collections import Counter
-<<<<<<< HEAD
-=======
 import math
->>>>>>> 4b66b58 (sdcc mode updates)
 
 #-----------------------#
 #     DA TUNE SCAN      #
@@ -181,19 +178,6 @@ if __name__ == "__main__":
         print(f"  Cluster:\t{submit_result.cluster()}")
         print(f"  Count:\t{tune_x_num}")
         print()
-<<<<<<< HEAD
-    
-    # Job Status:
-    # 1 = Idle
-    # 2 = Running
-    # 3 = Removed
-    # 4 = Completed
-    # 5 = Held
-    # 6 = Transferring Output
-    # 7 = Suspended
-    
-    # Wait until the jobs are done lol
-=======
         
     #if verbose:
     #    print("#------------------------------------#")
@@ -218,51 +202,10 @@ if __name__ == "__main__":
     # 6 = Transferring Output
     # 7 = Suspended
     
->>>>>>> 4b66b58 (sdcc mode updates)
     jobs_done = False
     
     while not jobs_done:
         
-<<<<<<< HEAD
-        time.sleep(10)
-        
-        jobs = schedd.query(projection=['ProcID', 'JobStatus'])
-        
-        num_done = tune_x_num - len(jobs)
-        
-        job_statuses = [job["JobStatus"] for job in jobs]
-        
-        job_status_counts = Counter(job_statuses)
-        
-        if verbose:
-            print("Job Status")
-            print(f"  Num Idle:\t{job_status_counts['1']}")
-            print(f"  Num Running:\t{job_status_counts['2']}")
-            
-            # Not sure removed jobs would stay in the schedd query?
-            if job_status_counts["3"] > 0:
-                print(f"  Num Removed:\t{job_status_counts['3']}")
-                
-            if job_status_counts["5"] > 0:
-                print(f"  Num Held:\t{job_status_counts['5']}")
-                
-            if job_status_counts["7"] > 0:
-                print(f"  Num Suspended:\t{job_status_counts['7']}")
-            
-            print(f"  Num Done:\t{num_done}")
-            print()
-        
-        # Jobs are 'done' when none are idle or running
-        # Potentially jobs could be held or suspended, but thats a bigger issue
-        if job_status_counts['1'] == 0 and job_status_counts['2'] == 0:
-            jobs_done = True
-            
-    # Job Held/Suspended/Etc handling
-    
-    # MAKE THIS AT SOME LATER POINT IN TIME BUT LIKE NOT RIGHT NOW CANT YOU SEE IM BUSY
-    
-    # Concat temp output files
-=======
         time.sleep(1)
         
         jobs = schedd.query(projection=['ProcID', 'JobStatus'])
@@ -327,7 +270,6 @@ if __name__ == "__main__":
         print()
         print("Exiting")
         print()
->>>>>>> 4b66b58 (sdcc mode updates)
         
     # Delete temp folder (comment out for debugging/testing)
     # subprocess.run(["rm", "-r", "temp"])
