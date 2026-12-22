@@ -7,6 +7,10 @@ import sys
 import os
 import csv
 from collections import Counter
+<<<<<<< HEAD
+=======
+import math
+>>>>>>> 4b66b58 (sdcc mode updates)
 
 #-----------------------#
 #     DA TUNE SCAN      #
@@ -177,6 +181,7 @@ if __name__ == "__main__":
         print(f"  Cluster:\t{submit_result.cluster()}")
         print(f"  Count:\t{tune_x_num}")
         print()
+<<<<<<< HEAD
     
     # Job Status:
     # 1 = Idle
@@ -188,10 +193,37 @@ if __name__ == "__main__":
     # 7 = Suspended
     
     # Wait until the jobs are done lol
+=======
+        
+    #if verbose:
+    #    print("#------------------------------------#")
+    #    print()
+    
+    # Wait until the jobs are done lol
+
+    if verbose:
+        print("Job Status")
+        print("  Idle = .")
+        print("  Running = +") 
+        print("  Error = !")
+        print("  Done = $")
+        print()
+    
+    # Job Status:
+    # 1 = Idle
+    # 2 = Running
+    # 3 = Removed
+    # 4 = Completed
+    # 5 = Held
+    # 6 = Transferring Output
+    # 7 = Suspended
+    
+>>>>>>> 4b66b58 (sdcc mode updates)
     jobs_done = False
     
     while not jobs_done:
         
+<<<<<<< HEAD
         time.sleep(10)
         
         jobs = schedd.query(projection=['ProcID', 'JobStatus'])
@@ -230,6 +262,72 @@ if __name__ == "__main__":
     # MAKE THIS AT SOME LATER POINT IN TIME BUT LIKE NOT RIGHT NOW CANT YOU SEE IM BUSY
     
     # Concat temp output files
+=======
+        time.sleep(1)
+        
+        jobs = schedd.query(projection=['ProcID', 'JobStatus'])
+        job_statuses = [job["JobStatus"] for job in jobs]
+        job_status_counts = Counter(job_statuses)
+
+        # Jobs are 'done' when none are idle or running
+        # This is ignoring the fact that jobs can be held/suspended
+        # But I'll deal with that later
+
+        num_idle = job_status_counts[1]
+        num_running = job_status_counts[2]
+        num_other = job_status_counts[3] + job_status_counts[4] + job_status_counts[5] + job_status_counts[6] + job_status_counts[7]
+        num_done = tune_x_num - num_idle - num_running - num_other
+        
+        if num_idle  == 0 and num_running == 0:
+            jobs_done = True
+
+        # Neat little progress bar
+        if verbose:
+
+            bar_length = 100
+
+            done_length = math.floor(num_done / tune_x_num * bar_length)
+            running_length = math.floor(num_running / tune_x_num * bar_length)
+            other_length = math.floor(num_other / tune_x_num * bar_length)
+            idle_length = bar_length - done_length - running_length - other_length
+            
+            print(f"\r[{done_length*'$'}{other_length*'!'}{running_length*'+'}{idle_length*'.'}]", end="")
+
+        if verbose and jobs_done:
+            print()
+            
+    # Job Held/Suspended/Etc handling
+    # MAKE THIS AT SOME LATER POINT IN TIME BUT LIKE NOT RIGHT NOW CANT YOU SEE IM BUSY
+    
+    # Concat temp output files
+    if verbose and write:
+        print("Concating Outfiles")
+    
+    if write:
+        
+        with open(outfile, 'a', newline='') as file:
+            csv_writer = csv.writer(file)
+            
+            for i in range(tune_x_num):
+                
+                with open(f"temp/da_scan_{i}/{params['lattice']['base']}_{i}{params['output']['ext']}", 'r', newline='') as file:
+                    csv_reader = csv.reader(file)
+                        
+                    for row in csv_reader:
+                        csv_writer.writerow(row)
+        
+    if verbose and write:
+        print(f"  Outfile:\t{outfile}")
+        print()
+
+    if verbose:
+        print("DA Tune Scan Complete")
+        print()
+        print("/temp/ directory not removed!!!")
+        print()
+        print("Exiting")
+        print()
+>>>>>>> 4b66b58 (sdcc mode updates)
         
     # Delete temp folder (comment out for debugging/testing)
     # subprocess.run(["rm", "-r", "temp"])
