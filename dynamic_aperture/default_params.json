@@ -11,7 +11,6 @@
 		"-dir": "lattice_files",
 		"-base": "RCS9GeV40CellV1",
 		"ext": ".bmad",
-		"NOTE": "The lattice file in submit_da_tune_scan.sub must be manually updated to reflect the default lattice file"
     },
 	
     "beam": {
