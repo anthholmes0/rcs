@@ -126,9 +126,12 @@ if __name__ == "__main__":
     subprocess.run(
         ["mkdir", "temp"]
     )
+
+    # For clarity
+    num_jobs = tune_x_num
     
     # Create sub directories and populate them with unique param files
-    for i in range(tune_x_num):
+    for i in range(num_jobs):
         
         # Create unique directory inside temp
         subprocess.run(["mkdir", f"temp/da_scan_{i}"])
@@ -171,12 +174,13 @@ if __name__ == "__main__":
 
     # Submit jobs
     schedd = htcondor.Schedd()
-    submit_result = schedd.submit(job, count=tune_x_num)
+    submit_result = schedd.submit(job, count=num_jobs)
+    cluster_id = submit_result.cluster()
     
     if verbose:
         print("Submitted Jobs")
-        print(f"  Cluster:\t{submit_result.cluster()}")
-        print(f"  Count:\t{tune_x_num}")
+        print(f"  Cluster:\t{cluster_id}")
+        print(f"  Count:\t{num_jobs}")
         print()
         
     #if verbose:
@@ -208,7 +212,7 @@ if __name__ == "__main__":
         
         time.sleep(1)
         
-        jobs = schedd.query(projection=['ProcID', 'JobStatus'])
+        jobs = schedd.query(constraint=f"ClusterID == {cluster_id}", projection=['ProcID', 'JobStatus'])
         job_statuses = [job["JobStatus"] for job in jobs]
         job_status_counts = Counter(job_statuses)
 
@@ -219,7 +223,7 @@ if __name__ == "__main__":
         num_idle = job_status_counts[1]
         num_running = job_status_counts[2]
         num_other = job_status_counts[3] + job_status_counts[4] + job_status_counts[5] + job_status_counts[6] + job_status_counts[7]
-        num_done = tune_x_num - num_idle - num_running - num_other
+        num_done = num_jobs - num_idle - num_running - num_other
         
         if num_idle  == 0 and num_running == 0:
             jobs_done = True
@@ -229,12 +233,12 @@ if __name__ == "__main__":
 
             bar_length = 100
 
-            done_length = math.floor(num_done / tune_x_num * bar_length)
-            running_length = math.floor(num_running / tune_x_num * bar_length)
-            other_length = math.floor(num_other / tune_x_num * bar_length)
-            idle_length = bar_length - done_length - running_length - other_length
+            idle_length = math.floor(num_idle / num_jobs * bar_length)
+            running_length = math.floor(num_running / num_jobs * bar_length)
+            other_length = math.floor(num_other / num_jobs * bar_length)
+            done_length = bar_length - idle_length - running_length - other_length
             
-            print(f"\r[{done_length*'$'}{other_length*'!'}{running_length*'+'}{idle_length*'.'}]", end="")
+            print(f"[{idle_length*'.'}{running_length*'+'}{other_length*'!'}{done_length*'$'}]", end="\r", flush=True)
 
         if verbose and jobs_done:
             print()
