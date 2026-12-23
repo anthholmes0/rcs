@@ -317,7 +317,7 @@ if __name__ == "__main__":
                     with open(outfile, 'a', newline='') as csv_file:
                         csv_writer = csv.writer(csv_file)
                         for pz_idx in range(len(delta_pz)):
-                            csv_writer.writerow([f"X/Y.{tune_x_idx+1}.{tune_y_idx+1}.{pz_idx+1}.*", "FAILURE"])
+                            csv_writer.writerow([f"X/Y.{tune_x_idx+tune_x_idx_offset+1}.{tune_y_idx+1}.{pz_idx+1}.*", "FAILURE"])
 
                 # Close Tao to Free Memory
                 tao.close_subprocess()
@@ -374,7 +374,7 @@ if __name__ == "__main__":
                 with open(outfile, 'a', newline='') as csv_file:
                     csv_writer = csv.writer(csv_file)
                     for pz_idx, data_row in enumerate(da_data):
-                        csv_writer.writerow([f"X/Y.{tune_x_idx++tune_x_idx_offset+1}.{tune_y_idx+1}.{pz_idx+1}.*"] + data_row)
+                        csv_writer.writerow([f"X/Y.{tune_x_idx+tune_x_idx_offset+1}.{tune_y_idx+1}.{pz_idx+1}.*"] + data_row)
                         
                 if verbose:
                     print()
