@@ -7,7 +7,7 @@
 	
     "lattice": {
 		"dir": "orbit_correction/corrected_lattices",
-		"base": "RCS9GeV40CellV1_OO_HV_All_1005",
+		"base": "RCS9GeV40CellV1_OO_HV_All_1006",
 		"-dir": "lattice_files",
 		"-base": "RCS9GeV40CellV1",
 		"ext": ".bmad"
