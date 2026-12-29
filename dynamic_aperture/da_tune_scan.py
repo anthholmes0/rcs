@@ -362,7 +362,7 @@ if __name__ == "__main__":
                 if pz_idx > len(da_data):
                     da_data.append([])
                 
-                # Prepend x, y data to data row
+                # Prepend x, y data to data row (so that the x vals are increasing left to right)
                 da_data[pz_idx-1]= [x_val, y_val] + da_data[pz_idx-1]
 
                 if verbose:

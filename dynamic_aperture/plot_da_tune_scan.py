@@ -82,11 +82,6 @@ if __name__ == "__main__":
             # Matches to the data header row
             elif len(row) == 1:
                 is_data = True
-
-    # Map data (demo)
-    #for i in range(len(da_data)):
-    #    for j in range(len(da_data[i])):
-    #        da_data[i][j] = erfinv(da_data[i][j]-0.00000001)
                 
     if verbose:
         print("Infile Params")
