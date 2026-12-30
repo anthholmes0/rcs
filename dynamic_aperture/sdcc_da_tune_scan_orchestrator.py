@@ -16,13 +16,26 @@ import math
 
 '''
 
-Execute from rcs directory
+Execute from ~/rcs/ directory
+
+CL Arguments
+-p <param_file>
+
+TO DO
+
+- Gamma file concatentation
+
+- Job Held/Suspended/Etc Handling (but does this ever happen?)
+
+- Better /temp/ directory management
+
+- SIGHUP handling (can just run with nohup instead?)
 
 '''
 
 if __name__ == "__main__":
     
-    #----------Initialization----------#
+    #----------INIT----------#
     
     param_file = "dynamic_aperture/default_params.json"
     
@@ -41,7 +54,8 @@ if __name__ == "__main__":
     lat_file = params["lattice"]["dir"] + "/" + params["lattice"]["base"] + params["lattice"]["ext"]
     
     # Output
-    outfile = f"{params['output']['dir']}/{params['lattice']['base']}_{params['output']['tag']}{params['output']['ext']}"
+    da_file = f"{params['output']['dir']}/{params['lattice']['base']}_{params['output']['tag']}{params['output']['ext']}"
+    gamma_file = f"{params['output']['dir']}/{params['lattice']['base']}_{params['output']['tag']}_{params['output']['gamma_file']}{params['output']['ext']}"
   
     # X Tunes
     tune_x_min = params["tunes"]["x"]["min"]
@@ -67,7 +81,56 @@ if __name__ == "__main__":
     # Flags
     verbose = params["flags"]["verbose"]
     write = params["flags"]["write"]
+
+    # Double check the user really wants writing disabled (idk why you'd want that tbh)
+    if not write:
+
+        print()
+        do_write = input("File writing is disabled. Turn on? (y/n) ")
+
+        if do_write == "y":
+            write = True
     
+    # Create DA File and Gamma File
+    if write:
+       
+        # Check if DA File already exists
+        if os.path.isfile(da_file):
+            
+            # User input to overwrite existing outfile
+            print()
+            do_overwrite = input(f"DA File '{da_file}' already exists. Overwrite? (y/n) ")
+            
+            if do_overwrite != "y":
+                print()
+                print("Go fix your param file")
+                print()
+                print("Exiting")
+                print()
+                exit(0)
+        
+        # Create DA File and Write Header
+        with open(da_file, 'w', newline='') as csv_file:
+            csv_writer = csv.writer(csv_file)
+            csv_writer.writerow(["_X_TUNES"] + [f" {tune_x:.{num_decimals}f}" for tune_x in tune_x_list])
+            csv_writer.writerow(["_Y_TUNES"] + [f" {tune_y:.{num_decimals}f}" for tune_y in tune_y_list])
+            csv_writer.writerow(["DELTA_PZ"] + [f" {pz:.3f}" for pz in delta_pz])
+            csv_writer.writerow(["N_POINTS"] + [f" {n_points}"])
+            csv_writer.writerow(["X/Y.(Qx_i).(Qy_j).(DELTA_m).(N_n)"])
+
+        # Create Gamma File and Write Header
+
+        # No check for existence
+        # The gamma file will only exist if the DA file exists, and if the DA file is being overwritten, then the gamma file might as well be overwritten too (its free)
+
+        with open(gamma_file, 'w', newline='') as csv_file:
+            csv_writer = csv.writer(csv_file)
+            csv_writer.writerow(["_X_TUNES"] + [f" {tune_x:.{num_decimals}f}" for tune_x in tune_x_list])
+            csv_writer.writerow(["_Y_TUNES"] + [f" {tune_y:.{num_decimals}f}" for tune_y in tune_y_list])
+            csv_writer.writerow(["DELTA_PZ"] + [f" {pz:.3f}" for pz in delta_pz])
+            csv_writer.writerow(["N_POINTS"] + [f" {n_points}"])
+            csv_writer.writerow(["X/Y.(Qx_i).(Qy_j)"])
+
     if verbose:
         print()
         print("#------------------------------------#")
@@ -76,53 +139,26 @@ if __name__ == "__main__":
         print("#                                    #")
         print("#------------------------------------#")
         print()
-
-    if verbose:
         print("Initializing Program")
         print(f"  Param File:\t{param_file}")
         print(f"  Init File:\t{init_file}")
         print(f"  Lat. File:\t{lat_file}")
-        print(f"  Out File:\t{outfile if write else '---'}")
+        print("  -")
+        print(f"  DA File:\t{da_file if write else '---'}")
+        print(f"  Gamma File:\t{gamma_file if write else '---'}")
+        print("  -")
         print(f"  Tune X:\t{tune_x_min} -> {tune_x_max}, {tune_x_num}")
         print(f"  Tune Y:\t{tune_y_min} -> {tune_y_max}, {tune_y_num}")
         print(f"  Deltas:\t{delta_pz_str}")
         print(f"  Points:\t{n_points}")
         print()
-
-    #----------Main----------#
-    
-    # Create outfile
-    if write:
-       
-        # Check if otufile already exists
-        if os.path.isfile(outfile):
-            
-            # User input to overwrite existing outfile
-            do_overwrite = input(f"Outfile {outfile} already exists. Overwrite? (y/n) ")
-            print()
-            
-            if do_overwrite == "y":
-                pass
-            
-            else:
-                print("Exiting")
-                print()
-                exit()
-        
-        # Create outfile and write header
-        with open(outfile, 'w', newline='') as csv_file:
-            csv_writer = csv.writer(csv_file)
-            csv_writer.writerow(["_X_TUNES"] + [f" {tune_x:.{num_decimals}f}" for tune_x in tune_x_list])
-            csv_writer.writerow(["_Y_TUNES"] + [f" {tune_y:.{num_decimals}f}" for tune_y in tune_y_list])
-            csv_writer.writerow(["DELTA_PZ"] + [f" {pz:.3f}" for pz in delta_pz])
-            csv_writer.writerow(["N_POINTS"] + [f" {n_points}"])
-            csv_writer.writerow(["X/Y.(Qx_i).(Qy_j).(DELTA_m).(N_n)"])  
-    
-    if verbose:
         print("#------------------------------------#")
         print()
+
+
+    #----------MAIN----------#
     
-    # Create temporary directory
+    # Create temporary directory - NOTE this throws an error if ~/rcs/temp already exists, but the program still executes nominally
     subprocess.run(
         ["mkdir", "temp"]
     )
@@ -154,7 +190,6 @@ if __name__ == "__main__":
         print("    da_scan_{i}/")
         print("      params.json")
         print()
-
             
     # Use htcondor python bindings to create submit object
     job = htcondor.Submit({
@@ -182,10 +217,6 @@ if __name__ == "__main__":
         print(f"  Cluster:\t{cluster_id}")
         print(f"  Count:\t{num_jobs}")
         print()
-        
-    #if verbose:
-    #    print("#------------------------------------#")
-    #    print()
     
     # Wait until the jobs are done lol
 
@@ -246,34 +277,51 @@ if __name__ == "__main__":
     # Job Held/Suspended/Etc handling
     # MAKE THIS AT SOME LATER POINT IN TIME BUT LIKE NOT RIGHT NOW CANT YOU SEE IM BUSY
     
-    # Concat temp output files
-    if verbose and write:
-        print("Concating Outfiles")
-    
-    if write:
-        
-        with open(outfile, 'a', newline='') as file:
-            csv_writer = csv.writer(file)
-            
-            for i in range(tune_x_num):
-                
-                with open(f"temp/da_scan_{i}/{params['lattice']['base']}_{i}{params['output']['ext']}", 'r', newline='') as file:
-                    csv_reader = csv.reader(file)
-                        
-                    for row in csv_reader:
-                        csv_writer.writerow(row)
-        
-    if verbose and write:
-        print(f"  Outfile:\t{outfile}")
-        print()
+    #----------EXIT----------#
 
     if verbose:
         print("DA Tune Scan Complete")
         print()
+    
+    # Concat temp DA Files and Gamma Files
+    if write:
+        
+        # Concat DA Files
+        with open(da_file, 'a', newline='') as outfile:
+            csv_writer = csv.writer(outfile)
+            
+            for i in range(num_jobs):
+                
+                with open(f"temp/da_scan_{i}/{params['lattice']['base']}_{i}{params['output']['ext']}", 'r', newline='') as infile:
+                    csv_reader = csv.reader(infile)
+                    csv_writer.writerows(csv_reader)
+
+                    #for row in csv_reader:
+                    #    csv_writer.writerow(row)
+
+        # Concat Gamma Files
+        with open(gamma_file, 'a', newline='') as outfile:
+            csv_writer = csv.writer(outfile)
+
+            for i in range(num_jobs):
+
+                with open(f"temp/da_scan_{i}/{params['lattice']['base']}_{i}_{params['output']['gamma_file']}{params['output']['ext']}", 'r', newline='') as infile:
+                    csv_reader = csv.reader(infile)
+                    csv_writer.writerows(csv_reader)
+        
+    if verbose and write:
+        print(f"Wrote DA File:\t{da_file}")
+        print()
+        print(f"Wrote Gammas:\t{gamma_file}")
+        print()
+
+    # Remove temp directory
+    #subprocess.run(
+    #    ["rm", "-r", "temp"]
+    #)
+
+    if verbose:
         print("/temp/ directory not removed!!!")
         print()
         print("Exiting")
         print()
-        
-    # Delete temp folder (comment out for debugging/testing)
-    # subprocess.run(["rm", "-r", "temp"])
