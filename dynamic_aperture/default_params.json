@@ -6,10 +6,10 @@
     },
 	
     "lattice": {
-		"-dir": "orbit_correction/corrected_lattices",
-		"-base": "RCS9GeV40CellV1_OO_HV_All_1007",
-		"dir": "lattice_files",
-		"base": "RCS9GeV40CellV1",
+		"dir": "orbit_correction/corrected_lattices",
+		"base": "RCS9GeV40CellV1_OO_HV_All_1007",
+		"-dir": "lattice_files",
+		"-base": "RCS9GeV40CellV1",
 		"ext": ".bmad"
     },
 	
@@ -22,8 +22,7 @@
 	
     "output": {
 		"dir": "dynamic_aperture/da_data",
-		"-tag": "200-500_100-400_100x100",
-		"tag": "TEST",
+		"tag": "200-500_100-400_100x100",
 		"gamma_file": "Gamma_File",
 		"ext": ".csv"
     },
@@ -45,12 +44,12 @@
 	"x": {
 	    "min": 28.200,
 	    "max": 28.500,
-	    "num": 2
+	    "num": 100
 	},
 	"y": {
-	    "min": 28.200,
-	    "max": 28.500,
-	    "num": 2
+	    "min": 28.100,
+	    "max": 28.400,
+	    "num": 100
 	}
     },
 	
@@ -63,6 +62,6 @@
 		"verbose": true,
 		"plot": false,
 		"pause": false,
-		"write": false
+		"write": true
     }
 }

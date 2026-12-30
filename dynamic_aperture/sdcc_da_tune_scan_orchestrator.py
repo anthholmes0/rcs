@@ -281,6 +281,7 @@ if __name__ == "__main__":
     #----------EXIT----------#
 
     if verbose:
+        print()
         print("DA Tune Scan Complete")
         print()
     
