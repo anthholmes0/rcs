@@ -90,6 +90,7 @@ if __name__ == "__main__":
 
         if do_write == "y":
             write = True
+            params["flags"]["write"] = True
     
     # Create DA File and Gamma File
     if write:
