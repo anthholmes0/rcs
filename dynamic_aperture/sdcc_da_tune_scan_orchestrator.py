@@ -36,7 +36,7 @@ TO DO
 if __name__ == "__main__":
     
     # SIGHUP Handling
-    if hasattr(signal, "SIGHUP")
+    if hasattr(signal, "SIGHUP"):
         signal.signal(signal.SIGHUP, signal.SIG_IGN)
     
     # "Safe" print prevents program from crashing after a SIGHUP event
