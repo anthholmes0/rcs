@@ -31,9 +31,23 @@ TO DO
 
 '''
 
+
+
 if __name__ == "__main__":
     
-    #signal.signal(signal.SIGHUP, signal.SIG_IGN)
+    # SIGHUP Handling
+    if hasattr(signal, "SIGHUP")
+        signal.signal(signal.SIGHUP, signal.SIG_IGN)
+    
+    # "Safe" print prevents program from crashing after a SIGHUP event
+    def s_print((*args, **kwargs):
+        try:
+            print(*args, **kwargs, flush=True)
+        except (BrokenPipeError, OSError):
+            devnull = os.open(os.devnull, os.O_WRONLY)
+            os.dup2(devnull, sys.stdout.fileno())
+            os.dup2(devnull, sys.stderr.fileno())
+            os.close(devnull)
     
     #----------INIT----------#
     
@@ -85,7 +99,7 @@ if __name__ == "__main__":
     # Double check the user really wants writing disabled (idk why you'd want that tbh)
     if not write:
 
-        print()
+        s_print()
         do_write = input("File writing is disabled. Turn on? (y/n) ")
 
         if do_write == "y":
@@ -99,15 +113,15 @@ if __name__ == "__main__":
         if os.path.isfile(da_file):
             
             # User input to overwrite existing outfile
-            print()
+            s_print()
             do_overwrite = input(f"DA File '{da_file}' already exists. Overwrite? (y/n) ")
             
             if do_overwrite != "y":
-                print()
-                print("Go fix your param file")
-                print()
-                print("Exiting")
-                print()
+                s_print()
+                s_print("Go fix your param file")
+                s_print()
+                s_print("Exiting")
+                s_print()
                 exit(0)
         
         # Create DA File and Write Header
@@ -133,28 +147,28 @@ if __name__ == "__main__":
             csv_writer.writerow(["X/Y.(Qx_i).(Qy_j)"])
 
     if verbose:
-        print()
-        print("#------------------------------------#")
-        print("#                                    #")
-        print("#     DYNAMIC APERTURE TUNE SCAN     #")
-        print("#                                    #")
-        print("#------------------------------------#")
-        print()
-        print("Initializing Program")
-        print(f"  Param File:\t{param_file}")
-        print(f"  Init File:\t{init_file}")
-        print(f"  Lat. File:\t{lat_file}")
-        print("  -")
-        print(f"  DA File:\t{da_file if write else '---'}")
-        print(f"  Gamma File:\t{gamma_file if write else '---'}")
-        print("  -")
-        print(f"  Tune X:\t{tune_x_min} -> {tune_x_max}, {tune_x_num}")
-        print(f"  Tune Y:\t{tune_y_min} -> {tune_y_max}, {tune_y_num}")
-        print(f"  Deltas:\t{delta_pz_str}")
-        print(f"  Points:\t{n_points}")
-        print()
-        print("#------------------------------------#")
-        print()
+        s_print()
+        s_print("#------------------------------------#")
+        s_print("#                                    #")
+        s_print("#     DYNAMIC APERTURE TUNE SCAN     #")
+        s_print("#                                    #")
+        s_print("#------------------------------------#")
+        s_print()
+        s_print("Initializing Program")
+        s_print(f"  Param File:\t{param_file}")
+        s_print(f"  Init File:\t{init_file}")
+        s_print(f"  Lat. File:\t{lat_file}")
+        s_print("  -")
+        s_print(f"  DA File:\t{da_file if write else '---'}")
+        s_print(f"  Gamma File:\t{gamma_file if write else '---'}")
+        s_print("  -")
+        s_print(f"  Tune X:\t{tune_x_min} -> {tune_x_max}, {tune_x_num}")
+        s_print(f"  Tune Y:\t{tune_y_min} -> {tune_y_max}, {tune_y_num}")
+        s_print(f"  Deltas:\t{delta_pz_str}")
+        s_print(f"  Points:\t{n_points}")
+        s_print()
+        s_print("#------------------------------------#")
+        s_print()
 
 
     #----------MAIN----------#
@@ -186,11 +200,11 @@ if __name__ == "__main__":
             json.dump(params, file, indent=4)
             
     if verbose:
-        print("Made Job Directories")
-        print("  temp/")
-        print("    da_scan_{i}/")
-        print("      params.json")
-        print()
+        s_print("Made Job Directories")
+        s_print("  temp/")
+        s_print("    da_scan_{i}/")
+        s_print("      params.json")
+        s_print()
             
     # Use htcondor python bindings to create submit object
     job = htcondor.Submit({
@@ -214,20 +228,20 @@ if __name__ == "__main__":
     cluster_id = submit_result.cluster()
     
     if verbose:
-        print("Submitted Jobs")
-        print(f"  Cluster:\t{cluster_id}")
-        print(f"  Count:\t{num_jobs}")
-        print()
+        s_print("Submitted Jobs")
+        s_print(f"  Cluster:\t{cluster_id}")
+        s_print(f"  Count:\t{num_jobs}")
+        s_print()
     
     # Wait until the jobs are done lol
 
     if verbose:
-        print("Job Status")
-        print("  Idle = .")
-        print("  Running = +") 
-        print("  Error = !")
-        print("  Done = $")
-        print()
+        s_print("Job Status")
+        s_print("  Idle = .")
+        s_print("  Running = +") 
+        s_print("  Error = !")
+        s_print("  Done = $")
+        s_print()
     
     # Job Status:
     # 1 = Idle
@@ -270,10 +284,10 @@ if __name__ == "__main__":
             other_length = num_other // (num_jobs * bar_length)
             done_length = bar_length - idle_length - running_length - other_length
             
-            print(f"[{idle_length*'.'}{running_length*'+'}{other_length*'!'}{done_length*'$'}]", end="\r", flush=True)
+            s_print(f"[{idle_length*'.'}{running_length*'+'}{other_length*'!'}{done_length*'$'}]", end="\r", flush=True)
 
         if verbose and jobs_done:
-            print()
+            s_print()
             
     # Job Held/Suspended/Etc handling
     # MAKE THIS AT SOME LATER POINT IN TIME BUT LIKE NOT RIGHT NOW CANT YOU SEE IM BUSY
@@ -281,9 +295,9 @@ if __name__ == "__main__":
     #----------EXIT----------#
 
     if verbose:
-        print()
-        print("DA Tune Scan Complete")
-        print()
+        s_print()
+        s_print("DA Tune Scan Complete")
+        s_print()
     
     # Concat temp DA Files and Gamma Files
     if write:
@@ -312,10 +326,10 @@ if __name__ == "__main__":
                     csv_writer.writerows(csv_reader)
         
     if verbose and write:
-        print(f"Wrote DA File:\t{da_file}")
-        print()
-        print(f"Wrote Gammas:\t{gamma_file}")
-        print()
+        s_print(f"Wrote DA File:\t{da_file}")
+        s_print()
+        s_print(f"Wrote Gammas:\t{gamma_file}")
+        s_print()
 
     # Remove temp directory
     #subprocess.run(
@@ -323,7 +337,7 @@ if __name__ == "__main__":
     #)
 
     if verbose:
-        print("/temp/ directory not removed!!!")
-        print()
-        print("Exiting")
-        print()
+        s_print("/temp/ directory not removed!!!")
+        s_print()
+        s_print("Exiting")
+        s_print()
