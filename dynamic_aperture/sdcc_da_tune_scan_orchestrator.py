@@ -40,7 +40,7 @@ if __name__ == "__main__":
         signal.signal(signal.SIGHUP, signal.SIG_IGN)
     
     # "Safe" print prevents program from crashing after a SIGHUP event
-    def s_print((*args, **kwargs):
+    def s_print(*args, **kwargs):
         try:
             print(*args, **kwargs, flush=True)
         except (BrokenPipeError, OSError):
