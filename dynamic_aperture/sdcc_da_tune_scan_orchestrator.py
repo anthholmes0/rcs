@@ -279,9 +279,9 @@ if __name__ == "__main__":
 
             bar_length = 100
 
-            idle_length = num_idle // (num_jobs * bar_length)
-            running_length = num_running // (num_jobs * bar_length)
-            other_length = num_other // (num_jobs * bar_length)
+            idle_length = num_idle // num_jobs * bar_length
+            running_length = num_running // num_jobs * bar_length
+            other_length = num_other // num_jobs * bar_length
             done_length = bar_length - idle_length - running_length - other_length
             
             s_print(f"[{idle_length*'.'}{running_length*'+'}{other_length*'!'}{done_length*'$'}]", end="\r")
