@@ -12,6 +12,21 @@ import matplotlib.pyplot as plt
 #                                            #
 #--------------------------------------------#
 
+'''
+
+
+
+
+MAJOR UPGRADES UNDERWAY
+
+THIS WON'T RUN IN ITS CURRENT STATE
+
+
+
+
+
+'''
+
 
 # Function to take in the DA points for a given delta_pz and return a 'merit' value
 def calc_da_merit(da_points, emit_x, emit_y, method):
@@ -78,38 +93,70 @@ def calc_da_merit(da_points, emit_x, emit_y, method):
             
     else:
         return 0
-    
-# Main #
+
+# CL Arguments
+#   -p <param_file>
+#   -i <input_file>
+
 if __name__ == "__main__":
+    
+    #----------INIT----------#
+    
+    param_file = "dynamic_aperture/default_params.json"
+    
+    # CL option to pass a non-default param file
+    for idx, argv in enumerate(sys.argv):
+        
+        if argv == "-p":
+            param_file = sys.argv[idx + 1]
 
-    # Load default params
-    with open("dynamic_aperture/default_params.json") as param_file:
-        params = json.load(param_file)
+    # Load Params
+    with open(param_file) as file:
+        params = json.load(file)
 
-    infile = f"{params['output']['dir']}/{params['lattice']['base']}_{params['output']['tag']}{params['output']['ext']}"
-    outfile = f"{params['analysis']['dir']}/{params['lattice']['base']}_{params['output']['tag']}_{params['analysis']['tag']}{params['analysis']['ext']}"
+    # Input Files
+    da_file = f"{params['output']['dir']}/{params['lattice']['base']}_{params['output']['tag']}{params['output']['ext']}"
+    gamma_file = f"{params['output']['dir']}/{params['lattice']['base']}_{params['output']['tag']}_{params['output']['gamma_file']}{params['output']['ext']}"
+    
+    # Output File
+    anal_file = f"{params['analysis']['dir']}/{params['lattice']['base']}_{params['output']['tag']}_{params['analysis']['tag']}{params['analysis']['ext']}"
 
-    allowed_anal_methods = ['Area', 'Width', 'Height']
+    # Analysis Method
+    allowed_anal_methods = ['Area', 'Width', 'Height', 'Beam']
     anal_method = params['analysis']['method']
     
+    # Emittances
     emit_x = params["beam"]["emit_x"] # In nm
     emit_y = params["beam"]["emit_y"]
 
+    # Flags
     verbose = params["flags"]["verbose"]
+    # write = params["flags"]["write"]
+    
+    # I know its more or less useless to check the da file exists
+    # bc if it doesn't the program will exit anyway just a little more angrily
+    
+    # Verify Good DA File
+    if not os.path.isfile(da_file):
+        print()
+        print(f"DA File '{da_file}' not found")
+        print()
+        print("Go fix your param file")
+        print()
+        print("Exiting")
+        exit(1)
 
-    # CL Inputs
-    manual_outfile = False
-    for idx, argv in enumerate(sys.argv):
+    # Verify Good Anal Method (i mean you don't want to use a bad one)
+    if anal_method not in allowed_anal_methods:
+        print()
+        print(f"Analysis method '{anal_method}' not recognized.")
+        print()
+        print("Go fix your param file")
+        print()
+        print("Exiting")
+        print()
+        exit(1)
 
-        if argv == "-i":
-            infile = sys.argv[idx + 1]
-            outfile = f"{params['analysis']['dir']}/{infile.split('/')[-1].split('.')[0]}_{params['analysis']['tag']}{params['analysis']['ext']}"
-
-        if argv == "-o":
-            outfile = sys.argv[idx + 1]
-            manual_outfile = True
-
-    # Start #
     if verbose:
         print()
         print("#--------------------------------------------#")
@@ -118,42 +165,25 @@ if __name__ == "__main__":
         print("#                                            #")
         print("#--------------------------------------------#")
         print()
-    
-
-    # Verify good input file
-    while not os.path.isfile(infile):
-
-        use_alternate = input(f"Infile {infile} not found. Provide alternate? (y/n) ")
-
-        if use_alternate == "y":
-            infile = input("Infile: ")
-            print()
-
-            if not manual_outfile:
-                outfile = f"{infile.split('.')[0]}_{params['analysis']['tag']}{params['output']['ext']}"
-
-        elif use_alternate == "n":
-            exit()
-
-        else:
-            pass
-
-    # Verify good anal method
-    if anal_method not in allowed_anal_methods:
-        print(f"Analysis method {anal_method} not recognized. Using 'Area'.")
-        print()
-        anal_method = "Area"
-
-    if verbose:
-        print("Initializing")
-        print(f"  Infile:\t{infile}")
-        print(f"  Outfile:\t{outfile}")
+        print("Initializing Program")
+        print(f"  Param File:\t{param_file}")
+        print(f"  DA File:\t{da_file}")
+        print(f"  Anal. File:\t{anal_file}")
         print(f"  Method:\t{anal_method}")
         print()
 
-    # Read CSV
-    with open(infile, 'r') as csv_file:
-        file = csv.reader(csv_file)
+    # Create Anal File?
+
+    #----------MAIN----------#
+    
+    # Theres the question of whether the tunes should come from the param file or the DA file
+    # Like they should be the same, but it's possible that they're different
+    # The only thing that really needs the tunes is writing the header of the output file
+    
+
+    # Read DA File
+    with open(da_file, 'r') as f:
+        file = csv.reader(f)
 
         # Get Params
         for row in file:
