@@ -7,7 +7,7 @@ import sys
 import os
 import csv
 from collections import Counter
-import math
+#import signal
 
 #-----------------------#
 #     DA TUNE SCAN      #
@@ -23,8 +23,6 @@ CL Arguments
 
 TO DO
 
-- Gamma file concatentation
-
 - Job Held/Suspended/Etc Handling (but does this ever happen?)
 
 - Better /temp/ directory management
@@ -34,6 +32,8 @@ TO DO
 '''
 
 if __name__ == "__main__":
+    
+    #signal.signal(signal.SIGHUP, signal.SIG_IGN)
     
     #----------INIT----------#
     
@@ -265,9 +265,9 @@ if __name__ == "__main__":
 
             bar_length = 100
 
-            idle_length = math.floor(num_idle / num_jobs * bar_length)
-            running_length = math.floor(num_running / num_jobs * bar_length)
-            other_length = math.floor(num_other / num_jobs * bar_length)
+            idle_length = num_idle // (num_jobs * bar_length)
+            running_length = num_running // (num_jobs * bar_length)
+            other_length = num_other // (num_jobs * bar_length)
             done_length = bar_length - idle_length - running_length - other_length
             
             print(f"[{idle_length*'.'}{running_length*'+'}{other_length*'!'}{done_length*'$'}]", end="\r", flush=True)
