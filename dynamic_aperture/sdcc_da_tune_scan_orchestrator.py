@@ -7,7 +7,7 @@ import sys
 import os
 import csv
 from collections import Counter
-#import signal
+import signal
 
 #-----------------------#
 #     DA TUNE SCAN      #
